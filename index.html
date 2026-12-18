@@ -25,6 +25,59 @@
 .room-dialog{width:min(480px,100%)}
 .room-code{font-size:25px;letter-spacing:5px;color:var(--c);font-weight:900}
 @media(max-width:520px){#roadCanvas{min-height:300px;height:48vh}.game-shell{padding:10px}.game-controls button{width:88px;height:62px}}
+
+/* ParOlom visual refresh — CSS only; keeps all existing controls and data logic intact */
+:root{--panel:#141426;--panel2:#1b1a32;--line:#ffffff20;--glow:#9b5cff66}
+body{background:radial-gradient(ellipse at 12% 4%,#7139b944,transparent 34%),radial-gradient(ellipse at 88% 18%,#16cbbb1c,transparent 32%),linear-gradient(180deg,#090912 0%,#0c0c19 55%,#090912 100%);background-attachment:fixed}
+.wrap{max-width:1180px}
+.top{position:relative;margin-bottom:12px;padding:14px 18px;border:1px solid #ffffff12;border-radius:18px;background:#11111dcc;backdrop-filter:blur(16px)}
+.brand{letter-spacing:.4px;text-shadow:0 0 24px #35e0d044}
+.btn{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px);border-color:#9b5cff99;background:#ffffff16;box-shadow:0 8px 24px #0004}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.btn.primary{box-shadow:0 8px 24px #8b4be633,inset 0 1px #ffffff40}
+.btn.primary:hover{box-shadow:0 10px 30px #8b4be655,inset 0 1px #ffffff55;filter:saturate(1.12)}
+.landing{position:relative;isolation:isolate;min-height:clamp(440px,67vh,650px);margin:22px 0 35px;padding:clamp(28px,6vw,70px) 22px;border:1px solid #a77aff55;border-radius:30px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#8b55d52c,transparent 55%),linear-gradient(135deg,#1d1730f2 0%,#111827f5 55%,#102a30f2 100%);box-shadow:0 25px 80px #0005,inset 0 1px #ffffff16}
+.landing:before{content:"PAROLOM  •  LEARNING SPACE";display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border:1px solid #35e0d055;border-radius:30px;background:#35e0d012;color:#8ff7ec;font-size:11px;font-weight:800;letter-spacing:2px;box-shadow:0 0 30px #35e0d015}
+.landing:after{content:"";position:absolute;z-index:-1;width:min(65vw,620px);aspect-ratio:1;border:1px solid #ffffff0c;border-radius:50%;box-shadow:0 0 0 35px #ffffff06,0 0 0 75px #ffffff04;top:50%;left:50%;transform:translate(-50%,-42%);pointer-events:none}
+.landing h1{max-width:780px;margin:0;font-weight:900;line-height:1.85;text-shadow:0 5px 35px #0007}
+.enter-btn{min-width:min(290px,85vw);border-radius:15px;padding:16px 28px}
+.online-entry{position:relative;z-index:1}
+.page-head{padding:17px 18px;border:1px solid #ffffff14;border-radius:17px;background:linear-gradient(110deg,#19172b,#111b25);box-shadow:0 12px 32px #0002}
+.page-head h2{font-size:22px}
+.searchrow{margin:20px 0}
+.search,.field input,.field textarea,.field select,.game-chat input{border:1px solid #ffffff20;background:#10101e;transition:border-color .2s,box-shadow .2s}
+.search:focus,.field input:focus,.field textarea:focus,.field select:focus,.game-chat input:focus{outline:none;border-color:#9b5cff;box-shadow:0 0 0 3px #9b5cff22}
+.teacher-card,.card{border-color:#ffffff17;background:linear-gradient(155deg,#19192d,#11111f);box-shadow:0 10px 28px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
+.teacher-card:hover,.card:hover{transform:translateY(-4px);border-color:#35e0d088;box-shadow:0 16px 34px #0005,0 0 24px #35e0d00b}
+.teacher-avatar{box-shadow:0 0 0 6px #35e0d00a,0 8px 25px #0005}
+.thumb{position:relative;background:radial-gradient(circle at 50% 40%,#4b3678,#202b4b 65%,#101d2b);font-size:0}
+.thumb:before{content:"";width:58px;height:58px;border-radius:50%;border:1px solid #ffffff66;background:#ffffff1a;backdrop-filter:blur(8px);box-shadow:0 8px 25px #0005}
+.thumb:after{content:"";position:absolute;border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:0;border-left:15px solid white;margin-right:4px;filter:drop-shadow(0 2px 5px #0005)}
+.info{padding:15px}
+.info p{font-size:15px;line-height:1.8}
+.empty{background:#ffffff05;line-height:2}
+.modal{backdrop-filter:blur(9px)}
+.dialog{border-color:#ffffff26;background:linear-gradient(145deg,#1c1b32,#11111f);box-shadow:0 25px 90px #0009}
+.dialog h3{font-size:21px;margin-top:12px}
+.close{float:left}
+.status{line-height:1.9}
+footer{border-top:1px solid #ffffff10;margin-top:35px}
+@media(max-width:600px){
+ .top{padding:11px 12px;margin-bottom:8px}
+ .landing{min-height:56vh;margin:12px 0 24px;border-radius:23px;gap:23px}
+ .landing h1{font-size:clamp(25px,7vw,34px)}
+ .page-head{padding:13px;gap:10px}
+ .page-head h2{font-size:18px}
+ .teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .teacher-card{padding:14px 9px}
+ .teacher-avatar{width:104px;height:104px;font-size:55px}
+ .info{padding:11px}
+ .info p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
