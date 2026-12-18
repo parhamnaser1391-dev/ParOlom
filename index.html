@@ -67,10 +67,18 @@
   .top .brand{font-size:21px}
 }
 
+
+.contact-card{margin:46px auto 8px;padding:18px 22px;max-width:430px;width:calc(100% - 32px);border:1px solid #ffffff1c;border-radius:18px;background:linear-gradient(135deg,#17132b,#101d2a);box-shadow:0 12px 32px #0003;text-align:center}
+.contact-title{font-size:13px;color:#9da8c7;margin-bottom:7px}
+.contact-name{font-size:17px;font-weight:800;color:#fff;margin-bottom:12px}
+.contact-details{display:flex;flex-direction:column;gap:8px}
+.contact-details a{color:#7fe7f2;text-decoration:none;font-size:14px;overflow-wrap:anywhere}
+.contact-details a:active{opacity:.7}
+@media(max-width:480px){.contact-card{margin-top:34px;padding:16px}.contact-name{font-size:16px}.contact-details a{font-size:13px}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
-<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button></div></section>
+<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button></div><div class="contact-card"><div class="contact-title">طراحی و مدیریت سایت</div><div class="contact-name">پرهام نصر اصفهانی</div><div class="contact-details"><a href="tel:09138344668">۰۹۱۳۸۳۴۴۶۶۸</a><a href="mailto:parhamnaser1391@gmail.com">parhamnaser1391@gmail.com</a></div></div></section>
 
 <section id="onlineGame" class="hidden">
 <div class="page-head"><button class="btn" id="gameBackBtn">← صفحه اول</button><div><h2>جاده بی‌پایان | آنلاین</h2><p class="muted">با دوستات توی یک جاده رانندگی کن؛ حداکثر ۳ نفر در هر اتاق.</p></div></div>
