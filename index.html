@@ -55,6 +55,7 @@
 <div class="modal" id="uploadModal"><div class="dialog"><button class="btn close" data-close="uploadModal">بستن</button><h3>آپلود ویدئوی جدید</h3><div class="field"><label>عنوان فیلم</label><input id="title" maxlength="120"></div><div class="field"><label>توضیحات</label><textarea id="description"></textarea></div><div class="field"><label>دسته‌بندی / استاد</label><select id="teacherSelect"></select></div><div class="field"><label>فایل ویدئو (حداکثر ۵۰ مگابایت)</label><input id="file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska"></div><button class="btn primary" id="doUpload">شروع آپلود</button><p class="status" id="uploadStatus"></p></div></div>
 <div class="modal" id="playerModal"><div class="dialog player"><button class="btn close" data-close="playerModal">بستن</button><video id="videoPlayer" controls playsinline></video><h3 id="playerTitle"></h3><p class="muted" id="playerDesc"></p></div></div>
 <script>
+const $=id=>document.getElementById(id);
 
 let gameChannel=null,gameRoom='',gamePlayerId=localStorage.getItem('parolom-game-player')||crypto.randomUUID(),gameNickname='راننده',gamePeers={},gameX=0,gameLane=0,gameSpeed=0,gameLastBroadcast=0,gameRenderLoop=null,gameBroadcastLoop=null,gamePing=null,gameJoined=false,gameKeys={};
 localStorage.setItem('parolom-game-player',gamePlayerId);
@@ -186,7 +187,7 @@ window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))gam
 const SUPABASE_URL='https://koatvnlqpyvzzaokfbhe.supabase.co';
 const SUPABASE_KEY='sb_publishable_3zOz1M9AE9zHygywAOWcOg_Ge6yeDzl';
 const BUCKET='parolom-videos';
-const $=id=>document.getElementById(id);
+
 let db=null, videos=[], teachers=[], isAdmin=false, selectedTeacher=null, view='landing', avatarData='';
 function modal(id,show=true){$(id).classList.toggle('show',show)}
 function admin(session){return session?.user?.app_metadata?.role==='admin'}
