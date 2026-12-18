@@ -279,7 +279,7 @@ function renderVideos(){if(view!=='teacherPage'||!selectedTeacher)return;const q
 document.querySelectorAll('.card').forEach(card=>card.addEventListener('click',()=>play(card.dataset.id)));
 document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',async e=>{e.stopPropagation();const id=button.dataset.delete,v=videos.find(x=>x.id===id);if(!v||!isAdmin||!confirm('این ویدئو برای همیشه حذف شود؟'))return;button.disabled=true;try{const d=await db.from('videos').delete().eq('id',id);if(d.error)throw d.error;const rm=await db.storage.from(BUCKET).remove([v.storage_path]);if(rm.error)throw rm.error;videos=videos.filter(x=>x.id!==id);renderVideos();renderTeachers();}catch(err){alert('حذف کامل نشد: '+err.message);button.disabled=false;}}));
 }
-async async function loadViewReports(){
+async function loadViewReports(){
 if(!isAdmin)return;
 const box=$('reportsList');box.innerHTML='<div class="empty">در حال دریافت گزارش‌ها...</div>';
 try{
@@ -295,7 +295,7 @@ $('reportsSummary').textContent='تعداد گزارش‌های نمایش‌د�
 if(!rows.length){$('reportsList').innerHTML='<div class="empty">هنوز گزارشی ثبت نشده است.</div>';return;}
 $('reportsList').innerHTML=rows.map(x=>'<article class="card"><div class="info"><p>'+safe(x.user_name)+'</p><div>'+safe(x.video_title)+'</div><small class="muted">'+safe(new Date(x.viewed_at).toLocaleString('fa-IR'))+'</small></div></article>').join('');
 }
-function play(id){const v=videos.find(x=>x.id===id);if(!v)return;
+async function play(id){const v=videos.find(x=>x.id===id);if(!v)return;
 if(localStorage.getItem('parolom-view-notice')!=='accepted'){
 const ok=confirm('برای مدیریت بهتر سایت، نام کاربری و عنوان فیلم‌هایی که مشاهده می‌کنید، همراه با تاریخ و ساعت ثبت می‌شود. با ادامه، با ثبت این اطلاعات موافقت می‌کنید.');
 if(!ok)return;localStorage.setItem('parolom-view-notice','accepted');
