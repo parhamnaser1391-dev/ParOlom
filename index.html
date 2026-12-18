@@ -28,7 +28,7 @@
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
-<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button><button class="btn enter-btn" id="openOnlineBtn">🏁 بازی آنلاین سه‌نفره</button></div></section>
+<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button></div></section>
 
 <section id="onlineGame" class="hidden">
 <div class="page-head"><button class="btn" id="gameBackBtn">← صفحه اول</button><div><h2>جاده بی‌پایان | آنلاین</h2><p class="muted">با دوستات توی یک جاده رانندگی کن؛ حداکثر ۳ نفر در هر اتاق.</p></div></div>
@@ -170,7 +170,7 @@ if(gameChannel){await db.removeChannel(gameChannel);gameChannel=null;}
 if(gameRoom&&db)await db.rpc('leave_game_room',{p_room_code:gameRoom,p_player_id:gamePlayerId});
 gameRoom='';gamePeers={};gameCurrentMessage='';gameStatus('از اتاق خارج شدی');
 }
-$('openOnlineBtn').addEventListener('click',()=>{modal('onlineModal');$('roomStatus').textContent=''});
+
 $('createRoomBtn').addEventListener('click',()=>openRoom(randomRoom()));
 $('joinRoomBtn').addEventListener('click',()=>openRoom($('joinRoomCode').value.trim()));
 $('leaveRoomBtn').addEventListener('click',async()=>{await leaveGame();showView('landing')});
