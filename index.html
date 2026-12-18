@@ -55,7 +55,7 @@
 <div class="modal" id="playerModal"><div class="dialog player"><button class="btn close" data-close="playerModal">بستن</button><video id="videoPlayer" controls playsinline></video><h3 id="playerTitle"></h3><p class="muted" id="playerDesc"></p></div></div>
 <script>
 
-let gameChannel=null,gameRoom='',gamePlayerId=localStorage.getItem('parolom-game-player')||crypto.randomUUID(),gameNickname='راننده',gamePeers={},gameX=0,gameLane=0,gameSpeed=0,gameLastBroadcast=0,gameLoop=null,gamePing=null,gameJoined=false,gameKeys={};
+let gameChannel=null,gameRoom='',gamePlayerId=localStorage.getItem('parolom-game-player')||crypto.randomUUID(),gameNickname='راننده',gamePeers={},gameX=0,gameLane=0,gameSpeed=0,gameLastBroadcast=0,gameRenderLoop=null,gameBroadcastLoop=null,gamePing=null,gameJoined=false,gameKeys={};
 localStorage.setItem('parolom-game-player',gamePlayerId);
 function gameStatus(t){$('gameConnection').textContent=t}
 function randomRoom(){return Math.random().toString(36).slice(2,8).toUpperCase()}
@@ -87,8 +87,8 @@ $('roomCodeLabel').textContent=gameRoom;
 modal('onlineModal',false);
 enterGameView();
 broadcastGameState();
-if(gameLoop)clearInterval(gameLoop);
-gameLoop=setInterval(broadcastGameState,120);
+if(gameBroadcastLoop)clearInterval(gameBroadcastLoop);
+gameBroadcastLoop=setInterval(broadcastGameState,120);
 if(gamePing)clearInterval(gamePing);
 gamePing=setInterval(async()=>{if(gameJoined)await db.rpc('ping_game_room',{p_room_code:gameRoom,p_player_id:gamePlayerId});},12000);
 }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){gameStatus('اتصال ناپایدار؛ دوباره تلاش کن');}
@@ -155,15 +155,15 @@ drawCar(ctx,px,playerY+(p.lane===undefined?0:(p.lane-gameLane)*-10),'#35cfc2',p.
 ctx.fillStyle='#fff';ctx.font='bold 13px Vazirmatn';ctx.textAlign='left';ctx.fillText('SPEED '+Math.round(gameSpeed*180),14,24);
 }
 function startRoad(){
-if(gameLoop)clearInterval(gameLoop);
-gameLoop=setInterval(()=>{
+if(gameRenderLoop)clearInterval(gameRenderLoop);
+gameRenderLoop=setInterval(()=>{
 if(gameKeys.left)gameLane=Math.max(-1,gameLane-.06);
 if(gameKeys.right)gameLane=Math.min(1,gameLane+.06);
 gameSpeed=Math.min(1,Math.max(.35,gameSpeed+(gameKeys.up?.01:-.003)));
 renderRoad();
 },30);
 }
-function stopRoad(){if(gameLoop)clearInterval(gameLoop);gameLoop=null;if(gamePing)clearInterval(gamePing);gamePing=null;}
+function stopRoad(){if(gameRenderLoop)clearInterval(gameRenderLoop);gameRenderLoop=null;if(gameBroadcastLoop)clearInterval(gameBroadcastLoop);gameBroadcastLoop=null;if(gamePing)clearInterval(gamePing);gamePing=null;}
 async function leaveGame(){
 stopRoad();gameJoined=false;
 if(gameChannel){await db.removeChannel(gameChannel);gameChannel=null;}
