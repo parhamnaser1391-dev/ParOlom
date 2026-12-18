@@ -10,11 +10,43 @@
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.wrap{padding:14px}.hero{padding:23px}.grid{gap:9px}.info{font-size:13px}.top{align-items:flex-start}.brand{font-size:23px}}
 
 .landing{min-height:65vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:28px;padding:35px 18px}.landing h1{max-width:760px;font-size:clamp(27px,5vw,44px);line-height:1.8}.enter-btn{font-size:18px;padding:15px 30px}.page-head{display:flex;align-items:center;gap:18px;margin:18px 0 25px}.page-head h2{margin:0}.teacher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}.teacher-card{background:var(--panel);border:1px solid #ffffff20;border-radius:18px;padding:20px;text-align:center;cursor:pointer;transition:.2s}.teacher-card:hover{border-color:var(--c);transform:translateY(-3px)}.teacher-avatar{width:132px;height:132px;margin:0 auto 13px;border-radius:50%;overflow:hidden;border:3px solid #35e0d0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#6bb8ff,#253a78 65%,#10152c);font-size:68px}.teacher-avatar img{width:100%;height:100%;object-fit:cover}.teacher-card h3{margin:7px 0}.teacher-card p{margin:0;color:var(--muted)}.teacher-card .count-label{font-size:12px;color:var(--c);margin-top:8px}.back-home{margin-bottom:14px}
+
+.online-entry{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.game-shell{background:#101020;border:1px solid #35e0d055;border-radius:22px;padding:16px;margin-top:20px}
+.game-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.game-stage{position:relative;overflow:hidden;border-radius:16px;background:#080b13}
+#roadCanvas{display:block;width:100%;height:min(62vh,560px);min-height:330px}
+.game-hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.game-hud strong{color:var(--c)}
+.game-chat{display:flex;gap:8px;margin-top:12px}
+.game-chat input{flex:1;min-width:0;background:#090912;color:white;border:1px solid #ffffff25;border-radius:10px;padding:12px;font:inherit}
+.game-controls{display:flex;justify-content:center;gap:24px;margin-top:12px}
+.game-controls button{width:76px;height:58px;border-radius:15px;background:#9b5cff33;border:1px solid #9b5cff88;color:white;font-size:24px;touch-action:none}
+.room-dialog{width:min(480px,100%)}
+.room-code{font-size:25px;letter-spacing:5px;color:var(--c);font-weight:900}
+@media(max-width:520px){#roadCanvas{min-height:300px;height:48vh}.game-shell{padding:10px}.game-controls button{width:88px;height:62px}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
-<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button></section>
-<section id="teacherDirectory" class="hidden"><div class="page-head"><button class="btn" id="backHome">← صفحه اول</button><h2>معلم‌های آموزشی</h2></div><div id="teacherGrid" class="teacher-grid"><div class="empty">در حال بارگذاری معلم‌ها...</div></div></section>
+<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button><button class="btn enter-btn" id="openOnlineBtn">🏁 بازی آنلاین سه‌نفره</button></div></section>
+
+<section id="onlineGame" class="hidden">
+<div class="page-head"><button class="btn" id="gameBackBtn">← صفحه اول</button><div><h2>جاده بی‌پایان | آنلاین</h2><p class="muted">با دوستات توی یک جاده رانندگی کن؛ حداکثر ۳ نفر در هر اتاق.</p></div></div>
+<div class="game-shell">
+<div class="game-toolbar"><div class="game-hud"><span>اتاق: <strong id="roomCodeLabel">-----</strong></span><span>بازیکن‌ها: <strong id="playerCount">۰/۳</strong></span><span id="gameConnection">آماده اتصال</span></div><button class="btn" id="leaveRoomBtn">خروج از اتاق</button></div>
+<div class="game-stage"><canvas id="roadCanvas"></canvas></div>
+<div class="game-controls"><button id="leftControl" aria-label="چپ">◀</button><button id="rightControl" aria-label="راست">▶</button></div>
+<div class="game-chat"><input id="gameChatInput" maxlength="70" placeholder="پیامت رو بنویس؛ بالای ماشینت دیده می‌شه..."><button class="btn primary" id="sendGameChat">ارسال</button></div>
+</div>
+</section>
+<div class="modal" id="onlineModal"><div class="dialog room-dialog">
+<button class="btn close" data-close="onlineModal">بستن</button><h3>ورود به جاده آنلاین</h3>
+<div class="field"><label>اسم نمایشی (حداکثر ۱۸ حرف)</label><input id="gameNickname" maxlength="18" placeholder="مثلاً Parham"></div>
+<button class="btn primary" id="createRoomBtn">＋ ساخت اتاق جدید</button>
+<div class="field"><label>یا کد اتاق دوستت رو وارد کن</label><input id="joinRoomCode" maxlength="8" placeholder="کد اتاق"></div>
+<button class="btn" id="joinRoomBtn">ورود به اتاق</button>
+<p class="status" id="roomStatus"></p>
+</div></div>\n<section id="teacherDirectory" class="hidden"><div class="page-head"><button class="btn" id="backHome">← صفحه اول</button><h2>معلم‌های آموزشی</h2></div><div id="teacherGrid" class="teacher-grid"><div class="empty">در حال بارگذاری معلم‌ها...</div></div></section>
 <section id="teacherPage" class="hidden"><div class="page-head"><button class="btn" id="backTeachers">← فهرست معلم‌ها</button><div><h2 id="teacherHeading"></h2><p class="muted" id="teacherSubtitle"></p></div></div><div class="searchrow"><input class="search" id="search" placeholder="جست‌وجو در فیلم‌های این معلم..."></div><h3>فیلم‌های آموزشی <small class="muted" id="count"></small></h3><main class="grid" id="videos"><div class="empty">در حال بارگذاری ویدئوها...</div></main></section>
 <footer>ParOlom © 2026</footer></div>
 <div class="modal" id="loginModal"><div class="dialog"><button class="btn close" data-close="loginModal">بستن</button><h3>ورود مدیریت</h3><div class="field"><label>ایمیل</label><input id="email" type="email"></div><div class="field"><label>رمز عبور</label><input id="password" type="password"></div><button class="btn primary" id="doLogin">ورود</button><p class="status" id="loginStatus"></p></div></div>
@@ -22,7 +54,134 @@
 <div class="modal" id="uploadModal"><div class="dialog"><button class="btn close" data-close="uploadModal">بستن</button><h3>آپلود ویدئوی جدید</h3><div class="field"><label>عنوان فیلم</label><input id="title" maxlength="120"></div><div class="field"><label>توضیحات</label><textarea id="description"></textarea></div><div class="field"><label>دسته‌بندی / استاد</label><select id="teacherSelect"></select></div><div class="field"><label>فایل ویدئو (حداکثر ۵۰ مگابایت)</label><input id="file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska"></div><button class="btn primary" id="doUpload">شروع آپلود</button><p class="status" id="uploadStatus"></p></div></div>
 <div class="modal" id="playerModal"><div class="dialog player"><button class="btn close" data-close="playerModal">بستن</button><video id="videoPlayer" controls playsinline></video><h3 id="playerTitle"></h3><p class="muted" id="playerDesc"></p></div></div>
 <script>
-const SUPABASE_URL='https://koatvnlqpyvzzaokfbhe.supabase.co';
+
+let gameChannel=null,gameRoom='',gamePlayerId=localStorage.getItem('parolom-game-player')||crypto.randomUUID(),gameNickname='راننده',gamePeers={},gameX=0,gameLane=0,gameSpeed=0,gameLastBroadcast=0,gameLoop=null,gamePing=null,gameJoined=false,gameKeys={};
+localStorage.setItem('parolom-game-player',gamePlayerId);
+function gameStatus(t){$('gameConnection').textContent=t}
+function randomRoom(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function enterGameView(){showView('onlineGame');$('roomCodeLabel').textContent=gameRoom;$('playerCount').textContent='۱/۳';startRoad();}
+async function openRoom(code){
+if(!db){$('roomStatus').textContent='اتصال سایت آماده نیست.';return;}
+gameNickname=$('gameNickname').value.trim()||'راننده';
+if(gameNickname.length>18){$('roomStatus').textContent='اسم حداکثر ۱۸ حرف باشد.';return;}
+code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');
+if(code.length<5||code.length>8){$('roomStatus').textContent='کد اتاق باید بین ۵ تا ۸ حرف باشد.';return;}
+$('roomStatus').textContent='در حال ورود به اتاق...';
+const {data:ok,error}=await db.rpc('join_game_room',{p_room_code:code,p_player_id:gamePlayerId,p_nickname:gameNickname});
+if(error){$('roomStatus').textContent='خطای ورود: '+error.message;return;}
+if(!ok){$('roomStatus').textContent='این اتاق پر است؛ ظرفیت هر اتاق فقط ۳ نفر است.';return;}
+gameRoom=code;gameJoined=true;gamePeers={};
+gameChannel=db.channel('parolom-road-'+code,{config:{broadcast:{self:false}}});
+gameChannel.on('broadcast',{event:'state'},({payload})=>{
+if(!payload||payload.id===gamePlayerId)return;
+gamePeers[payload.id]={...payload,seen:Date.now()};
+});
+gameChannel.on('broadcast',{event:'chat'},({payload})=>{
+if(!payload||payload.id===gamePlayerId)return;
+if(gamePeers[payload.id])gamePeers[payload.id].message=payload.message;
+});
+gameChannel.subscribe(status=>{
+if(status==='SUBSCRIBED'){
+gameStatus('● متصل به اتاق');
+$('roomCodeLabel').textContent=gameRoom;
+modal('onlineModal',false);
+enterGameView();
+broadcastGameState();
+if(gameLoop)clearInterval(gameLoop);
+gameLoop=setInterval(broadcastGameState,120);
+if(gamePing)clearInterval(gamePing);
+gamePing=setInterval(async()=>{if(gameJoined)await db.rpc('ping_game_room',{p_room_code:gameRoom,p_player_id:gamePlayerId});},12000);
+}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){gameStatus('اتصال ناپایدار؛ دوباره تلاش کن');}
+});
+}
+async function broadcastGameState(){
+if(!gameChannel||!gameJoined)return;
+const payload={id:gamePlayerId,nickname:gameNickname,x:gameX,lane:gameLane,speed:gameSpeed,message:gameCurrentMessage||'',sent:Date.now()};
+gameChannel.send({type:'broadcast',event:'state',payload});
+const now=Date.now();
+for(const [id,p] of Object.entries(gamePeers))if(now-(p.seen||0)>6000)delete gamePeers[id];
+$('playerCount').textContent=(1+Object.keys(gamePeers).length)+'/۳';
+}
+let gameCurrentMessage='';
+function sendGameMessage(){
+const input=$('gameChatInput'),message=input.value.trim();
+if(!message||!gameChannel||!gameJoined)return;
+gameCurrentMessage=message.slice(0,70);
+gameChannel.send({type:'broadcast',event:'chat',payload:{id:gamePlayerId,nickname:gameNickname,message:gameCurrentMessage}});
+input.value='';
+broadcastGameState();
+}
+function drawCar(ctx,x,y,color,label,message,isSelf){
+ctx.save();ctx.translate(x,y);
+ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,20,25,9,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-17,-27,34,58,9);ctx.fill();
+ctx.fillStyle='#bdefff';ctx.beginPath();ctx.roundRect(-12,-17,24,17,5);ctx.fill();
+ctx.fillStyle='#111';ctx.fillRect(-21,-17,5,15);ctx.fillRect(16,-17,5,15);ctx.fillRect(-21,16,5,15);ctx.fillRect(16,16,5,15);
+ctx.fillStyle='#fff6d6';ctx.fillRect(-12,25,7,4);ctx.fillRect(5,25,7,4);
+ctx.restore();
+if(label||message){
+const text=(message||label).slice(0,26);
+ctx.font='bold 12px Vazirmatn, sans-serif';
+const w=Math.min(220,ctx.measureText(text).width+20);
+const bx=Math.max(8,Math.min(ctx.canvas.width-8-w,x-w/2));
+const by=y-62;
+ctx.fillStyle=isSelf?'#7c42d9':'#087f83';ctx.beginPath();ctx.roundRect(bx,by,w,26,8);ctx.fill();
+ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(text,bx+w/2,by+17);
+}
+}
+function renderRoad(){
+const canvas=$('roadCanvas');if(!canvas||$('onlineGame').classList.contains('hidden'))return;
+const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+if(canvas.width!==Math.floor(rect.width*dpr)||canvas.height!==Math.floor(rect.height*dpr)){canvas.width=Math.floor(rect.width*dpr);canvas.height=Math.floor(rect.height*dpr);}
+const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+const w=rect.width,h=rect.height,t=Date.now()/1000;
+const horizon=h*.25,center=w/2,roadW=Math.min(w*.78,520);
+const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#11162d');sky.addColorStop(1,'#34275a');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);
+ctx.fillStyle='#152b29';ctx.fillRect(0,horizon,w,h-horizon);
+ctx.fillStyle='#292a36';ctx.beginPath();ctx.moveTo(center-roadW*.12,horizon);ctx.lineTo(center+roadW*.12,horizon);ctx.lineTo(center+roadW*.5,h);ctx.lineTo(center-roadW*.5,h);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#e7e2ce';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(center-roadW*.12,horizon);ctx.lineTo(center-roadW*.5,h);ctx.moveTo(center+roadW*.12,horizon);ctx.lineTo(center+roadW*.5,h);ctx.stroke();
+const offset=(t*gameSpeed*85)%70;
+ctx.strokeStyle='#f7e8a8';ctx.lineWidth=4;
+for(let y=horizon+((offset)%70)-70;y<h;y+=70){const p=(y-horizon)/(h-horizon),xw=roadW*(.12+.38*p);ctx.beginPath();ctx.moveTo(center,y);ctx.lineTo(center,y+32*p+5);ctx.stroke();}
+for(let i=0;i<9;i++){const yy=horizon+((i*73+offset*1.7)%(h-horizon));const p=(yy-horizon)/(h-horizon);ctx.fillStyle=i%2?'#174a3c':'#205744';ctx.fillRect(0,yy,w,2+8*p);}
+const lanes=[-.27,0,.27],playerY=h*.77;
+gameLane=Math.max(-1,Math.min(1,gameLane));
+gameX=gameLane*.27;
+drawCar(ctx,center+gameX*roadW,playerY,'#9d5cff',gameNickname,gameCurrentMessage,true);
+for(const p of Object.values(gamePeers)){
+const px=center+(Math.max(-1,Math.min(1,p.x||0)))*roadW;
+drawCar(ctx,px,playerY+(p.lane===undefined?0:(p.lane-gameLane)*-10),'#35cfc2',p.nickname,p.message||'',false);
+}
+ctx.fillStyle='#fff';ctx.font='bold 13px Vazirmatn';ctx.textAlign='left';ctx.fillText('SPEED '+Math.round(gameSpeed*180),14,24);
+}
+function startRoad(){
+if(gameLoop)clearInterval(gameLoop);
+gameLoop=setInterval(()=>{
+if(gameKeys.left)gameLane=Math.max(-1,gameLane-.06);
+if(gameKeys.right)gameLane=Math.min(1,gameLane+.06);
+gameSpeed=Math.min(1,Math.max(.35,gameSpeed+(gameKeys.up?.01:-.003)));
+renderRoad();
+},30);
+}
+function stopRoad(){if(gameLoop)clearInterval(gameLoop);gameLoop=null;if(gamePing)clearInterval(gamePing);gamePing=null;}
+async function leaveGame(){
+stopRoad();gameJoined=false;
+if(gameChannel){await db.removeChannel(gameChannel);gameChannel=null;}
+if(gameRoom&&db)await db.rpc('leave_game_room',{p_room_code:gameRoom,p_player_id:gamePlayerId});
+gameRoom='';gamePeers={};gameCurrentMessage='';gameStatus('از اتاق خارج شدی');
+}
+$('openOnlineBtn').addEventListener('click',()=>{modal('onlineModal');$('roomStatus').textContent=''});
+$('createRoomBtn').addEventListener('click',()=>openRoom(randomRoom()));
+$('joinRoomBtn').addEventListener('click',()=>openRoom($('joinRoomCode').value.trim()));
+$('leaveRoomBtn').addEventListener('click',async()=>{await leaveGame();showView('landing')});
+$('gameBackBtn').addEventListener('click',async()=>{if(gameJoined)await leaveGame();showView('landing')});
+$('sendGameChat').addEventListener('click',sendGameMessage);
+$('gameChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendGameMessage()});
+function bindGameControl(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();gameKeys[key]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>gameKeys[key]=false));}
+bindGameControl('leftControl','left');bindGameControl('rightControl','right');
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))gameKeys.left=true;if(['ArrowRight','d','D'].includes(e.key))gameKeys.right=true;if(['ArrowUp','w','W'].includes(e.key))gameKeys.up=true;});
+window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))gameKeys.left=false;if(['ArrowRight','d','D'].includes(e.key))gameKeys.right=false;if(['ArrowUp','w','W'].includes(e.key))gameKeys.up=false;});
+\nconst SUPABASE_URL='https://koatvnlqpyvzzaokfbhe.supabase.co';
 const SUPABASE_KEY='sb_publishable_3zOz1M9AE9zHygywAOWcOg_Ge6yeDzl';
 const BUCKET='parolom-videos';
 const $=id=>document.getElementById(id);
