@@ -265,7 +265,7 @@ function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function loadLibrary(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه اتصال در دسترس نیست.'));script.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود.'));document.head.appendChild(script);});}
 async function connect(){if(window.supabase?.createClient)return window.supabase;try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2')}}
 function showView(next){if((next==='teacherDirectory'||next==='teacherPage')&&!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(localStorage.getItem('parolom-normal-user')))){ $('userLoginStatus').textContent='برای ورود به فیلم‌های آموزشی، ابتدا با نام ثبت‌شده وارد کاربر شو.';modal('userLoginModal');return;}if(next==='adminReports'&&!isAdmin){showView('landing');return;}view=next;document.querySelector('.top').classList.toggle('hidden',next==='landing');['landing','teacherDirectory','teacherPage','onlineGame','adminReports'].forEach(id=>$(id).classList.toggle('hidden',id!==next));if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')renderVideos();if(next==='adminReports')loadViewReports();}
-async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);$('admin').classList.toggle('show',isAdmin);$('loginBtn').classList.toggle('hidden',isAdmin);$('landingAdminLoginBtn').classList.toggle('hidden',isAdmin);}
+async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);$('admin').classList.toggle('show',isAdmin);$('loginBtn').classList.toggle('hidden',isAdmin);$('landingAdminLoginBtn').textContent=isAdmin?'پنل مدیریت':'ورود ادمین';}
 async function loadTeachers(){const {data,error}=await db.from('teachers').select('*').order('name');if(error)throw error;teachers=data||[];renderTeachers();populateTeacherSelect();}
 async function loadVideos(){const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error)throw error;videos=data||[];renderVideos();renderTeachers();}
 function teacherVideoCount(t){return videos.filter(v=>v.teacher_name===t.name).length}
@@ -315,7 +315,7 @@ $('backHome').addEventListener('click',()=>showView('landing'));
 $('backTeachers').addEventListener('click',()=>showView('teacherDirectory'));
 $('search').addEventListener('input',renderVideos);
 $('loginBtn').addEventListener('click',()=>modal('loginModal'));
-$('landingAdminLoginBtn').addEventListener('click',()=>modal('loginModal'));
+$('landingAdminLoginBtn').addEventListener('click',()=>{if(isAdmin){document.querySelector('.top').classList.remove('hidden');}else{modal('loginModal');}});
 $('uploadBtn').addEventListener('click',()=>{populateTeacherSelect();modal('uploadModal')});
 $('addTeacherBtn').addEventListener('click',()=>modal('teacherModal'));
 $('viewReportsBtn').addEventListener('click',()=>{if(isAdmin)showView('adminReports');});
