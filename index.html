@@ -300,8 +300,8 @@ if(localStorage.getItem('parolom-view-notice')!=='accepted'){
 const ok=confirm('برای مدیریت بهتر سایت، نام کاربری و عنوان فیلم‌هایی که مشاهده می‌کنید، همراه با تاریخ و ساعت ثبت می‌شود. با ادامه، با ثبت این اطلاعات موافقت می‌کنید.');
 if(!ok)return;localStorage.setItem('parolom-view-notice','accepted');
 }
-const viewer=localStorage.getItem('parolom-normal-user');
-if(!viewer||!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(viewer))){alert('ابتدا با نام کاربری تأییدشده وارد شو.');return;}
+const viewer=isAdmin?'ادمین':localStorage.getItem('parolom-normal-user');
+if(!isAdmin&&(!viewer||!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(viewer)))){alert('ابتدا با نام کاربری تأییدشده وارد شو.');return;}
 try{const {error}=await db.from('video_views').insert({user_name:viewer,video_id:v.id,video_title:v.title});if(error)throw error;}
 catch(e){alert('ثبت بازدید انجام نشد؛ لطفاً دوباره تلاش کن. '+e.message);return;}
 const {data}=db.storage.from(BUCKET).getPublicUrl(v.storage_path);$('videoPlayer').src=data.publicUrl;$('playerTitle').textContent=v.title;$('playerDesc').textContent=v.description||'';modal('playerModal');}
