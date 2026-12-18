@@ -8,155 +8,58 @@
 :root{color-scheme:dark;--bg:#090912;--panel:#151528;--text:#f5f2ff;--muted:#aaa6c2;--p:#9b5cff;--c:#35e0d0;--pink:#ff4db8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#53268a55,transparent 35%),radial-gradient(ellipse at 90% 5%,#13b6ae22,transparent 30%),var(--bg);color:var(--text);font-family:Vazirmatn,sans-serif}.wrap{max-width:1150px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0 24px}.brand{font-size:27px;font-weight:900;background:linear-gradient(90deg,#fff,var(--c));background-clip:text;color:transparent}.btn{border:1px solid #ffffff25;border-radius:12px;padding:10px 15px;background:#ffffff0c;color:var(--text);font:inherit;cursor:pointer}.primary{background:linear-gradient(110deg,var(--p),#6655db,var(--c));border:0;font-weight:800}.hero{padding:35px;border:1px solid #9b5cff55;border-radius:25px;background:linear-gradient(110deg,#211638,#101a29)}h1{font-size:clamp(28px,5vw,45px);margin:8px 0}.hero p,.muted{color:var(--muted);line-height:2}.searchrow{display:flex;gap:10px;margin:24px 0}.search{flex:1;min-width:0;background:var(--panel);border:1px solid #ffffff20;border-radius:12px;padding:13px;color:white;font:inherit}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.chip{border:1px solid #ffffff25;border-radius:30px;padding:7px 13px;background:#ffffff09;color:var(--muted);cursor:pointer}.chip.active{border-color:var(--p);color:white;background:#9b5cff33}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--panel);border:1px solid #ffffff18;border-radius:17px;overflow:hidden;cursor:pointer}.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#35205b,#153b4b);display:grid;place-items:center;font-size:45px}.info{padding:12px}.info p{margin:0 0 5px;font-weight:800}.delete-btn{margin-top:10px;border:1px solid #ff668855;border-radius:9px;padding:7px 11px;background:#ff335522;color:#ff9ab8;font:inherit;cursor:pointer}.delete-btn:disabled{opacity:.5;cursor:wait}.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);border:1px dashed #ffffff30;border-radius:16px}.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:16px}.modal.show,.modal:target{display:flex;z-index:9999}.dialog{width:min(540px,100%);max-height:90vh;overflow:auto;background:#17172b;border:1px solid #ffffff25;border-radius:20px;padding:22px}.field{display:grid;gap:7px;margin:12px 0}.field input,.field textarea,.field select{width:100%;background:#0b0b16;color:white;border:1px solid #ffffff25;border-radius:10px;padding:11px;font:inherit}.field textarea{min-height:75px}.status{color:var(--c);font-size:13px;min-height:22px}.player{width:min(900px,100%)}video{width:100%;max-height:65vh;background:#000}.admin{display:none;gap:8px}.admin.show{display:flex}.hidden{display:none!important}footer{text-align:center;color:#77748e;padding:35px 0;font-size:12px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.wrap{padding:14px}.hero{padding:23px}.grid{gap:9px}.info{font-size:13px}.top{align-items:flex-start}.brand{font-size:23px}}
+
+.landing{min-height:65vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:28px;padding:35px 18px}.landing h1{max-width:760px;font-size:clamp(27px,5vw,44px);line-height:1.8}.enter-btn{font-size:18px;padding:15px 30px}.page-head{display:flex;align-items:center;gap:18px;margin:18px 0 25px}.page-head h2{margin:0}.teacher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}.teacher-card{background:var(--panel);border:1px solid #ffffff20;border-radius:18px;padding:20px;text-align:center;cursor:pointer;transition:.2s}.teacher-card:hover{border-color:var(--c);transform:translateY(-3px)}.teacher-avatar{width:132px;height:132px;margin:0 auto 13px;border-radius:50%;overflow:hidden;border:3px solid #35e0d0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#6bb8ff,#253a78 65%,#10152c);font-size:68px}.teacher-avatar img{width:100%;height:100%;object-fit:cover}.teacher-card h3{margin:7px 0}.teacher-card p{margin:0;color:var(--muted)}.teacher-card .count-label{font-size:12px;color:var(--c);margin-top:8px}.back-home{margin-bottom:14px}
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج</button></div><a class="btn" id="loginBtn" href="#loginModal" onclick="document.getElementById('loginModal').classList.add('show')">ورود ادمین</a></div></header>
-<section class="hero"><h1>سلام من پرهامم</h1><p>اینجا ویدیوهای درسی را آپلود می‌کنم.</p><button class="btn primary" onclick="document.getElementById('videos').scrollIntoView({behavior:'smooth'})">دیدن ویدئوها ↓</button></section>
-<div class="searchrow"><input class="search" id="search" placeholder="جست‌وجوی ویدئو..."><button class="btn" id="searchBtn">جست‌وجو</button></div>
-<div class="chips" id="chips"><button class="chip active" data-cat="همه">همه</button><button class="chip" data-cat="آموزشی">آموزشی</button><button class="chip" data-cat="سرگرمی">سرگرمی</button><button class="chip" data-cat="بازی">بازی</button><button class="chip" data-cat="تکنولوژی">تکنولوژی</button><button class="chip" data-cat="عمومی">عمومی</button></div>
-<h3>ویدئوهای تازه <small class="muted" id="count"></small></h3><main class="grid" id="videos"><div class="empty">در حال بارگذاری ویدئوها...</div></main>
+<header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
+<section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button></section>
+<section id="teacherDirectory" class="hidden"><div class="page-head"><button class="btn" id="backHome">← صفحه اول</button><h2>معلم‌های آموزشی</h2></div><div id="teacherGrid" class="teacher-grid"><div class="empty">در حال بارگذاری معلم‌ها...</div></div></section>
+<section id="teacherPage" class="hidden"><div class="page-head"><button class="btn" id="backTeachers">← فهرست معلم‌ها</button><div><h2 id="teacherHeading"></h2><p class="muted" id="teacherSubtitle"></p></div></div><div class="searchrow"><input class="search" id="search" placeholder="جست‌وجو در فیلم‌های این معلم..."></div><h3>فیلم‌های آموزشی <small class="muted" id="count"></small></h3><main class="grid" id="videos"><div class="empty">در حال بارگذاری ویدئوها...</div></main></section>
 <footer>ParOlom © 2026</footer></div>
-<div class="modal" id="loginModal"><div class="dialog"><button class="btn close" data-close="loginModal">بستن</button><h3>ورود مدیریت</h3><div class="field"><label>ایمیل</label><input id="email" type="email"></div><div class="field"><label>رمز عبور</label><input id="password" type="password"></div><button class="btn primary" id="doLogin">ورود</button><p class="status" id="loginStatus"></p><small class="muted">حساب ادمین باید در Supabase ساخته شده و نقش admin داشته باشد.</small></div></div>
-<div class="modal" id="uploadModal"><div class="dialog"><button class="btn close" data-close="uploadModal">بستن</button><h3>آپلود ویدئوی جدید</h3><div class="field"><label>عنوان</label><input id="title" maxlength="120"></div><div class="field"><label>توضیحات</label><textarea id="description"></textarea></div><div class="field"><label>دسته‌بندی</label><select id="category"><option>عمومی</option><option>آموزشی</option><option>سرگرمی</option><option>بازی</option><option>تکنولوژی</option></select></div><div class="field"><label>فایل ویدئو (حداکثر ۵۰ مگابایت)</label><input id="file" type="file" accept="video/*"></div><button class="btn primary" id="doUpload">شروع آپلود</button><p class="status" id="uploadStatus"></p></div></div>
+<div class="modal" id="loginModal"><div class="dialog"><button class="btn close" data-close="loginModal">بستن</button><h3>ورود مدیریت</h3><div class="field"><label>ایمیل</label><input id="email" type="email"></div><div class="field"><label>رمز عبور</label><input id="password" type="password"></div><button class="btn primary" id="doLogin">ورود</button><p class="status" id="loginStatus"></p></div></div>
+<div class="modal" id="teacherModal"><div class="dialog"><button class="btn close" data-close="teacherModal">بستن</button><h3>اضافه کردن معلم</h3><div class="field"><label>نام معلم</label><input id="newTeacherName" maxlength="100" placeholder="مثلاً آقای احمدی"></div><div class="field"><label>عنوان یا درس</label><input id="newTeacherTitle" maxlength="100" placeholder="مثلاً دبیر ریاضی"></div><button class="btn primary" id="saveTeacherBtn">ثبت معلم</button><p class="status" id="teacherStatus"></p></div></div>
+<div class="modal" id="uploadModal"><div class="dialog"><button class="btn close" data-close="uploadModal">بستن</button><h3>آپلود ویدئوی جدید</h3><div class="field"><label>عنوان فیلم</label><input id="title" maxlength="120"></div><div class="field"><label>توضیحات</label><textarea id="description"></textarea></div><div class="field"><label>دسته‌بندی / استاد</label><select id="teacherSelect"></select></div><div class="field"><label>فایل ویدئو (حداکثر ۵۰ مگابایت)</label><input id="file" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska"></div><button class="btn primary" id="doUpload">شروع آپلود</button><p class="status" id="uploadStatus"></p></div></div>
 <div class="modal" id="playerModal"><div class="dialog player"><button class="btn close" data-close="playerModal">بستن</button><video id="videoPlayer" controls playsinline></video><h3 id="playerTitle"></h3><p class="muted" id="playerDesc"></p></div></div>
 <script>
 const SUPABASE_URL='https://koatvnlqpyvzzaokfbhe.supabase.co';
 const SUPABASE_KEY='sb_publishable_3zOz1M9AE9zHygywAOWcOg_Ge6yeDzl';
 const BUCKET='parolom-videos';
 const $=id=>document.getElementById(id);
-let db=null, videos=[], category='همه', isAdmin=false;
-
+let db=null, videos=[], teachers=[], isAdmin=false, selectedTeacher=null, view='landing';
 function modal(id,show=true){$(id).classList.toggle('show',show)}
 function admin(session){return session?.user?.app_metadata?.role==='admin'}
 function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-function loadLibrary(src){
-  return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    script.src=src;
-    script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه بارگذاری شد اما در دسترس نیست.'));
-    script.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود.'));
-    document.head.appendChild(script);
-  });
+function loadLibrary(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه اتصال در دسترس نیست.'));script.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود.'));document.head.appendChild(script);});}
+async function connect(){if(window.supabase?.createClient)return window.supabase;try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2')}}
+function showView(next){view=next;['landing','teacherDirectory','teacherPage'].forEach(id=>$(id).classList.toggle('hidden',id!==next));if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')renderVideos();}
+async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);$('admin').classList.toggle('show',isAdmin);$('loginBtn').classList.toggle('hidden',isAdmin);}
+async function loadTeachers(){const {data,error}=await db.from('teachers').select('*').order('name');if(error)throw error;teachers=data||[];renderTeachers();populateTeacherSelect();}
+async function loadVideos(){const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error)throw error;videos=data||[];renderVideos();renderTeachers();}
+function teacherVideoCount(t){return videos.filter(v=>v.teacher_name===t.name).length}
+function renderTeachers(){if(!teachers.length){$('teacherGrid').innerHTML='<div class="empty">هنوز معلمی ثبت نشده است.</div>';return;}
+$('teacherGrid').innerHTML=teachers.map(t=>'<article class="teacher-card" data-teacher="'+safe(t.id)+'"><div class="teacher-avatar">'+(t.avatar_url?'<img src="'+safe(t.avatar_url)+'" alt="">':'👨🏻‍🏫')+'</div><h3>'+safe(t.name)+'</h3><p>'+safe(t.title||'دبیر')+'</p><div class="count-label">'+teacherVideoCount(t)+' فیلم آموزشی</div></article>').join('');
+document.querySelectorAll('[data-teacher]').forEach(el=>el.addEventListener('click',()=>openTeacher(el.dataset.teacher)));
 }
-async function connect(){
-  if(window.supabase?.createClient)return window.supabase;
-  try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
-  catch(firstError){
-    try{return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2');}
-    catch(secondError){throw new Error('ارتباط با کتابخانه ورود برقرار نشد. اینترنت یا دسترسی به CDN را بررسی کن.');}
-  }
+function populateTeacherSelect(){const select=$('teacherSelect');select.innerHTML=teachers.map(t=>'<option value="'+safe(t.name)+'">'+safe(t.name)+'</option>').join('');if(!teachers.length)select.innerHTML='<option value="">ابتدا یک معلم اضافه کن</option>';}
+function openTeacher(id){selectedTeacher=teachers.find(t=>t.id===id);if(!selectedTeacher)return;$('teacherHeading').textContent=selectedTeacher.name;$('teacherSubtitle').textContent=selectedTeacher.title||'فیلم‌های آموزشی';$('search').value='';showView('teacherPage');}
+function renderVideos(){if(view!=='teacherPage'||!selectedTeacher)return;const q=$('search').value.toLowerCase().trim();const list=videos.filter(v=>v.teacher_name===selectedTeacher.name&&(!q||(v.title+' '+(v.description||'')).toLowerCase().includes(q)));$('count').textContent=' · '+list.length+' فیلم';$('videos').innerHTML=list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">'+safe(v.description||'')+'</small>'+(isAdmin?'<br><button class="delete-btn" type="button" data-delete="'+safe(v.id)+'">حذف ویدئو</button>':'')+'</div></article>').join(''):'<div class="empty">برای این معلم هنوز فیلمی ثبت نشده است.</div>';
+document.querySelectorAll('.card').forEach(card=>card.addEventListener('click',()=>play(card.dataset.id)));
+document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',async e=>{e.stopPropagation();const id=button.dataset.delete,v=videos.find(x=>x.id===id);if(!v||!isAdmin||!confirm('این ویدئو برای همیشه حذف شود؟'))return;button.disabled=true;try{const d=await db.from('videos').delete().eq('id',id);if(d.error)throw d.error;const rm=await db.storage.from(BUCKET).remove([v.storage_path]);if(rm.error)throw rm.error;videos=videos.filter(x=>x.id!==id);renderVideos();renderTeachers();}catch(err){alert('حذف کامل نشد: '+err.message);button.disabled=false;}}));
 }
-async function auth(){
-  if(!db)return;
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  const ok=admin(data.session);
-  isAdmin=ok;
-  $('admin').classList.toggle('show',ok);
-  render();
-  $('loginBtn').classList.toggle('hidden',ok);
-}
-async function load(){
-  if(!db){$('videos').innerHTML='<div class="empty">اتصال به سرویس ویدئو برقرار نشد.</div>';return}
-  const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});
-  if(error){$('videos').innerHTML='<div class="empty">خطا در بارگذاری ویدئوها: '+safe(error.message)+'</div>';return}
-  videos=data||[];render();
-}
-function render(){
-  const q=$('search').value.toLowerCase().trim();
-  const list=videos.filter(v=>(category==='همه'||v.category===category)&&(!q||(v.title+' '+(v.description||'')).toLowerCase().includes(q)));
-  $('count').textContent=' · '+list.length+' ویدئو';
-  $('videos').innerHTML=list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">'+safe(v.category)+' · '+safe(v.description||'')+'</small>'+(isAdmin?'<br><button class="delete-btn" type="button" data-delete="'+safe(v.id)+'">حذف ویدئو</button>':'')+'</div></article>').join(''):'<div class="empty">هنوز ویدئویی پیدا نشد.</div>';
-  document.querySelectorAll('.card').forEach(card=>card.onclick=()=>play(card.dataset.id));
-  document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',async e=>{
-    e.stopPropagation();
-    const id=button.dataset.delete, video=videos.find(item=>item.id===id);
-    if(!video||!isAdmin)return;
-    if(!confirm('این ویدئو برای همیشه حذف شود؟'))return;
-    button.disabled=true;button.textContent='در حال حذف...';
-    try{
-      const result=await db.from('videos').delete().eq('id',id);
-      if(result.error)throw result.error;
-      videos=videos.filter(item=>item.id!==id);render();
-      const cleanup=await db.storage.from(BUCKET).remove([video.storage_path]);
-      if(cleanup.error)alert('ویدئو از سایت حذف شد، اما پاک‌کردن فایل از فضای ذخیره‌سازی کامل نشد: '+cleanup.error.message);
-    }catch(error){
-      alert('حذف ویدئو انجام نشد: '+(error.message||'خطای نامشخص'));
-      button.disabled=false;button.textContent='حذف ویدئو';
-    }
-  }));
-}
-function play(id){
-  const v=videos.find(x=>x.id===id);if(!v||!db)return;
-  const {data}=db.storage.from(BUCKET).getPublicUrl(v.storage_path);
-  $('videoPlayer').src=data.publicUrl;$('playerTitle').textContent=v.title;$('playerDesc').textContent=v.description||'';modal('playerModal');
-}
-
-$('loginBtn').addEventListener('click',e=>{e.preventDefault();modal('loginModal')});
-$('uploadBtn').addEventListener('click',()=>modal('uploadModal'));
-$('searchBtn').addEventListener('click',render);
-$('search').addEventListener('input',render);
-$('chips').addEventListener('click',e=>{
-  const b=e.target.closest('[data-cat]');if(!b)return;
-  category=b.dataset.cat;
-  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));
-  render();
-});
+function play(id){const v=videos.find(x=>x.id===id);if(!v)return;const {data}=db.storage.from(BUCKET).getPublicUrl(v.storage_path);$('videoPlayer').src=data.publicUrl;$('playerTitle').textContent=v.title;$('playerDesc').textContent=v.description||'';modal('playerModal');}
+$('enterBtn').addEventListener('click',()=>showView('teacherDirectory'));
+$('backHome').addEventListener('click',()=>showView('landing'));
+$('backTeachers').addEventListener('click',()=>showView('teacherDirectory'));
+$('search').addEventListener('input',renderVideos);
+$('loginBtn').addEventListener('click',()=>modal('loginModal'));
+$('uploadBtn').addEventListener('click',()=>{populateTeacherSelect();modal('uploadModal')});
+$('addTeacherBtn').addEventListener('click',()=>modal('teacherModal'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>modal(b.dataset.close,false)));
-
-$('doLogin').addEventListener('click',async()=>{
-  const status=$('loginStatus');
-  if(!db){status.textContent='اتصال هنوز آماده نیست؛ صفحه را تازه‌سازی کن. اگر ادامه داشت، اینترنت یا دسترسی به سرویس اتصال مشکل دارد.';return}
-  const email=$('email').value.trim(),password=$('password').value;
-  if(!email||!password){status.textContent='ایمیل و رمز عبور را وارد کن.';return}
-  const button=$('doLogin');button.disabled=true;status.textContent='در حال ورود...';
-  try{
-    const {data,error}=await db.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    if(!admin(data.session)){await db.auth.signOut();throw new Error('این حساب نقش ادمین ندارد. یک بار خارج شو و دوباره وارد شو؛ اگر ادامه داشت نقش حساب باید بررسی شود.')}
-    status.textContent='ورود موفق بود.';
-    await auth();setTimeout(()=>modal('loginModal',false),700);
-  }catch(error){status.textContent='خطا: '+(error.message||'ورود انجام نشد.')}
-  finally{button.disabled=false}
-});
-
-$('logout').addEventListener('click',async()=>{
-  if(!db)return;
-  try{await db.auth.signOut();await auth()}catch(error){$('loginStatus').textContent='خطا هنگام خروج: '+error.message}
-});
-
-$('doUpload').addEventListener('click',async()=>{
-  const file=$('file').files[0],title=$('title').value.trim(),status=$('uploadStatus');
-  if(!db){status.textContent='اتصال به سرویس برقرار نیست.';return}
-  if(!title||!file){status.textContent='عنوان و فایل ویدئو را وارد کن.';return}
-  if(file.size>50*1024*1024){status.textContent='حجم فایل بیشتر از ۵۰ مگابایت است.';return}
-  const {data:{session}}=await db.auth.getSession();
-  if(!admin(session)){status.textContent='ابتدا با حساب ادمین وارد شو.';return}
-  const allowed=['video/mp4','video/webm','video/quicktime','video/x-matroska'];
-  if(file.type&&!allowed.includes(file.type)){status.textContent='این فرمت ویدئو پشتیبانی نمی‌شود. MP4، WebM، MOV یا MKV انتخاب کن.';return}
-  const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const path=crypto.randomUUID()+'.'+ext,button=$('doUpload');
-  button.disabled=true;status.textContent='در حال آپلود...';
-  try{
-    const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'video/mp4'});
-    if(up.error)throw up.error;
-    const ins=await db.from('videos').insert({title,description:$('description').value.trim(),category:$('category').value,storage_path:path});
-    if(ins.error)throw ins.error;
-    status.textContent='ویدئو منتشر شد!';await load();setTimeout(()=>modal('uploadModal',false),800);
-  }catch(error){status.textContent='خطا در آپلود: '+(error.message||'عملیات انجام نشد.')}
-  finally{button.disabled=false}
-});
-
-(async()=>{
-  try{
-    await connect();
-    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-    db.auth.onAuthStateChange(()=>auth().catch(error=>console.error('Auth state:',error)));
-    await auth();await load();
-  }catch(error){
-    $('videos').innerHTML='<div class="empty">خطای اتصال: '+safe(error.message)+'<br>صفحه را تازه‌سازی کن یا اتصال اینترنت را بررسی کن.</div>';
-    $('loginStatus').textContent='خطای اتصال: '+error.message;
-  }
-})();
+$('doLogin').addEventListener('click',async()=>{const status=$('loginStatus');if(!db){status.textContent='اتصال آماده نیست؛ صفحه را تازه‌سازی کن.';return;}const email=$('email').value.trim(),password=$('password').value;if(!email||!password){status.textContent='ایمیل و رمز عبور را وارد کن.';return;}const b=$('doLogin');b.disabled=true;status.textContent='در حال ورود...';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!admin(data.session)){await db.auth.signOut();throw new Error('این حساب نقش ادمین ندارد.')}await auth();status.textContent='ورود موفق بود.';setTimeout(()=>modal('loginModal',false),500);await loadTeachers();}catch(e){status.textContent='خطا: '+e.message;}finally{b.disabled=false;}});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();await auth();});
+$('saveTeacherBtn').addEventListener('click',async()=>{const name=$('newTeacherName').value.trim(),title=$('newTeacherTitle').value.trim()||'دبیر',status=$('teacherStatus'),b=$('saveTeacherBtn');if(!name){status.textContent='نام معلم را وارد کن.';return;}b.disabled=true;status.textContent='در حال ثبت...';try{const {error}=await db.from('teachers').insert({name,title});if(error)throw error;await loadTeachers();$('newTeacherName').value='';$('newTeacherTitle').value='';status.textContent='معلم اضافه شد.';setTimeout(()=>modal('teacherModal',false),600);}catch(e){status.textContent='خطا: '+e.message;}finally{b.disabled=false;}});
+$('doUpload').addEventListener('click',async()=>{const file=$('file').files[0],title=$('title').value.trim(),teacherName=$('teacherSelect').value,status=$('uploadStatus'),b=$('doUpload');if(!title||!file||!teacherName){status.textContent='عنوان، معلم و فایل ویدئو را انتخاب کن.';return;}if(file.size>50*1024*1024){status.textContent='حجم فایل بیشتر از ۵۰ مگابایت است.';return;}const {data:{session}}=await db.auth.getSession();if(!admin(session)){status.textContent='ابتدا با حساب ادمین وارد شو.';return;}const allowed=['video/mp4','video/webm','video/quicktime','video/x-matroska'];if(file.type&&!allowed.includes(file.type)){status.textContent='فرمت پشتیبانی نمی‌شود. MP4، WebM، MOV یا MKV انتخاب کن.';return;}const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');const path=crypto.randomUUID()+'.'+ext;b.disabled=true;status.textContent='در حال آپلود...';try{const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'video/mp4'});if(up.error)throw up.error;const ins=await db.from('videos').insert({title,description:$('description').value.trim(),category:'آموزشی',teacher_name:teacherName,storage_path:path});if(ins.error){await db.storage.from(BUCKET).remove([path]);throw ins.error;}status.textContent='ویدئو در صفحه معلم ذخیره شد.';await loadVideos();setTimeout(()=>modal('uploadModal',false),700);}catch(e){status.textContent='خطا در آپلود: '+e.message;}finally{b.disabled=false;}});
+$('videoPlayer').addEventListener('error',()=>{});
+(async()=>{try{await connect();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);db.auth.onAuthStateChange(()=>auth().catch(console.error));await auth();await loadTeachers();await loadVideos();}catch(e){$('teacherGrid').innerHTML='<div class="empty">خطای اتصال یا بارگذاری: '+safe(e.message)+'</div>';}})();
 </script></body></html>
