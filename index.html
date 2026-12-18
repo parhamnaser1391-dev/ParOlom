@@ -75,6 +75,13 @@
 .contact-details a{color:#7fe7f2;text-decoration:none;font-size:14px;overflow-wrap:anywhere}
 .contact-details a:active{opacity:.7}
 @media(max-width:480px){.contact-card{margin-top:34px;padding:16px}.contact-name{font-size:16px}.contact-details a{font-size:13px}}
+
+/* Homepage background and footer alignment */
+html,body{min-height:100%;background-color:#090912}
+body{background-image:radial-gradient(ellipse at 10% 0%,#53268a35,transparent 45%),radial-gradient(ellipse at 90% 5%,#13b6ae18,transparent 40%);background-repeat:no-repeat;background-size:100% 100vh}
+.wrap{min-height:100vh;display:flex;flex-direction:column}
+.landing{flex:1;min-height:0}
+footer{margin-top:auto;padding:20px 0 16px;color:#77748e}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
