@@ -19,21 +19,125 @@
 <div class="modal" id="loginModal"><div class="dialog"><button class="btn close" data-close="loginModal">بستن</button><h3>ورود مدیریت</h3><div class="field"><label>ایمیل</label><input id="email" type="email"></div><div class="field"><label>رمز عبور</label><input id="password" type="password"></div><button class="btn primary" id="doLogin">ورود</button><p class="status" id="loginStatus"></p><small class="muted">حساب ادمین باید در Supabase ساخته شده و نقش admin داشته باشد.</small></div></div>
 <div class="modal" id="uploadModal"><div class="dialog"><button class="btn close" data-close="uploadModal">بستن</button><h3>آپلود ویدئوی جدید</h3><div class="field"><label>عنوان</label><input id="title" maxlength="120"></div><div class="field"><label>توضیحات</label><textarea id="description"></textarea></div><div class="field"><label>دسته‌بندی</label><select id="category"><option>عمومی</option><option>آموزشی</option><option>سرگرمی</option><option>بازی</option><option>تکنولوژی</option></select></div><div class="field"><label>فایل ویدئو (حداکثر ۵۰ مگابایت)</label><input id="file" type="file" accept="video/*"></div><button class="btn primary" id="doUpload">شروع آپلود</button><p class="status" id="uploadStatus"></p></div></div>
 <div class="modal" id="playerModal"><div class="dialog player"><button class="btn close" data-close="playerModal">بستن</button><video id="videoPlayer" controls playsinline></video><h3 id="playerTitle"></h3><p class="muted" id="playerDesc"></p></div></div>
-<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
-const URL='https://koatvnlqpyvzzaokfbhe.supabase.co',KEY='sb_publishable_3zOz1M9AE9zHygywAOWcOg_Ge6yeDzl',BUCKET='parolom-videos',db=supabase.createClient(URL,KEY);
-const $=id=>document.getElementById(id);let videos=[],category='همه';
+<script>
+const SUPABASE_URL='https://koatvnlqpyvzzaokfbhe.supabase.co';
+const SUPABASE_KEY='sb_publishable_3zOz1M9AE9zHygywAOWcOg_Ge6yeDzl';
+const BUCKET='parolom-videos';
+const $=id=>document.getElementById(id);
+let db=null, videos=[], category='همه';
+
 function modal(id,show=true){$(id).classList.toggle('show',show)}
-function admin(s){return s?.user?.app_metadata?.role==='admin'}
+function admin(session){return session?.user?.app_metadata?.role==='admin'}
 function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function auth(){let {data:{session}}=await db.auth.getSession(),ok=admin(session);$('admin').classList.toggle('show',ok);$('loginBtn').classList.toggle('hidden',ok)}
-async function load(){let {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error){$('videos').innerHTML='<div class="empty">خطا در بارگذاری: '+safe(error.message)+'</div>';return}videos=data||[];render()}
-function render(){let q=$('search').value.toLowerCase().trim(),list=videos.filter(v=>(category==='همه'||v.category===category)&&(!q||(v.title+' '+(v.description||'')).toLowerCase().includes(q)));$('count').textContent=' · '+list.length+' ویدئو';$('videos').innerHTML=list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">'+safe(v.category)+' · '+safe(v.description||'')+'</small></div></article>').join(''):'<div class="empty">هنوز ویدئویی پیدا نشد.</div>';document.querySelectorAll('.card').forEach(c=>c.onclick=()=>play(c.dataset.id))}
-function play(id){let v=videos.find(x=>x.id===id);if(!v)return;let {data}=db.storage.from(BUCKET).getPublicUrl(v.storage_path);$('videoPlayer').src=data.publicUrl;$('playerTitle').textContent=v.title;$('playerDesc').textContent=v.description||'';modal('playerModal')}
-$('loginBtn').onclick=()=>modal('loginModal');$('uploadBtn').onclick=()=>modal('uploadModal');$('searchBtn').onclick=render;$('search').oninput=render;
-$('chips').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
-$('doLogin').onclick=async()=>{let s=$('loginStatus');s.textContent='در حال ورود...';let {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){s.textContent=error.message;return}if(!admin(data.session)){await db.auth.signOut();s.textContent='این حساب دسترسی ادمین ندارد.';return}s.textContent='ورود موفق';await auth();setTimeout(()=>modal('loginModal',false),500)};
-$('logout').onclick=async()=>{await db.auth.signOut();await auth()};
-$('doUpload').onclick=async()=>{let f=$('file').files[0],t=$('title').value.trim(),s=$('uploadStatus');if(!t||!f){s.textContent='عنوان و فایل ویدئو را وارد کن.';return}if(f.size>50*1024*1024){s.textContent='حجم فایل بیشتر از ۵۰ مگابایت است.';return}let {data:{session}}=await db.auth.getSession();if(!admin(session)){s.textContent='ابتدا با ادمین وارد شو.';return}let ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,''),path=crypto.randomUUID()+'.'+ext;$('doUpload').disabled=true;s.textContent='در حال آپلود...';let up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type});if(up.error){s.textContent=up.error.message;$('doUpload').disabled=false;return}let ins=await db.from('videos').insert({title:t,description:$('description').value.trim(),category:$('category').value,storage_path:path});if(ins.error){s.textContent='فایل آپلود شد اما ثبت اطلاعات خطا داد: '+ins.error.message;$('doUpload').disabled=false;return}s.textContent='ویدئو منتشر شد!';$('doUpload').disabled=false;await load();setTimeout(()=>modal('uploadModal',false),800)};
-db.auth.onAuthStateChange(()=>auth());auth();load();
+
+function loadLibrary(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src;
+    script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه بارگذاری شد اما در دسترس نیست.'));
+    script.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود.'));
+    document.head.appendChild(script);
+  });
+}
+async function connect(){
+  if(window.supabase?.createClient)return window.supabase;
+  try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
+  catch(firstError){
+    try{return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2');}
+    catch(secondError){throw new Error('ارتباط با کتابخانه ورود برقرار نشد. اینترنت یا دسترسی به CDN را بررسی کن.');}
+  }
+}
+async function auth(){
+  if(!db)return;
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  const ok=admin(data.session);
+  $('admin').classList.toggle('show',ok);
+  $('loginBtn').classList.toggle('hidden',ok);
+}
+async function load(){
+  if(!db){$('videos').innerHTML='<div class="empty">اتصال به سرویس ویدئو برقرار نشد.</div>';return}
+  const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});
+  if(error){$('videos').innerHTML='<div class="empty">خطا در بارگذاری ویدئوها: '+safe(error.message)+'</div>';return}
+  videos=data||[];render();
+}
+function render(){
+  const q=$('search').value.toLowerCase().trim();
+  const list=videos.filter(v=>(category==='همه'||v.category===category)&&(!q||(v.title+' '+(v.description||'')).toLowerCase().includes(q)));
+  $('count').textContent=' · '+list.length+' ویدئو';
+  $('videos').innerHTML=list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">'+safe(v.category)+' · '+safe(v.description||'')+'</small></div></article>').join(''):'<div class="empty">هنوز ویدئویی پیدا نشد.</div>';
+  document.querySelectorAll('.card').forEach(card=>card.onclick=()=>play(card.dataset.id));
+}
+function play(id){
+  const v=videos.find(x=>x.id===id);if(!v||!db)return;
+  const {data}=db.storage.from(BUCKET).getPublicUrl(v.storage_path);
+  $('videoPlayer').src=data.publicUrl;$('playerTitle').textContent=v.title;$('playerDesc').textContent=v.description||'';modal('playerModal');
+}
+
+$('loginBtn').addEventListener('click',e=>{e.preventDefault();modal('loginModal')});
+$('uploadBtn').addEventListener('click',()=>modal('uploadModal'));
+$('searchBtn').addEventListener('click',render);
+$('search').addEventListener('input',render);
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cat]');if(!b)return;
+  category=b.dataset.cat;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));
+  render();
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>modal(b.dataset.close,false)));
+
+$('doLogin').addEventListener('click',async()=>{
+  const status=$('loginStatus');
+  if(!db){status.textContent='اتصال هنوز آماده نیست؛ صفحه را تازه‌سازی کن. اگر ادامه داشت، اینترنت یا دسترسی به سرویس اتصال مشکل دارد.';return}
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||!password){status.textContent='ایمیل و رمز عبور را وارد کن.';return}
+  const button=$('doLogin');button.disabled=true;status.textContent='در حال ورود...';
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(!admin(data.session)){await db.auth.signOut();throw new Error('این حساب نقش ادمین ندارد. یک بار خارج شو و دوباره وارد شو؛ اگر ادامه داشت نقش حساب باید بررسی شود.')}
+    status.textContent='ورود موفق بود.';
+    await auth();setTimeout(()=>modal('loginModal',false),700);
+  }catch(error){status.textContent='خطا: '+(error.message||'ورود انجام نشد.')}
+  finally{button.disabled=false}
+});
+
+$('logout').addEventListener('click',async()=>{
+  if(!db)return;
+  try{await db.auth.signOut();await auth()}catch(error){$('loginStatus').textContent='خطا هنگام خروج: '+error.message}
+});
+
+$('doUpload').addEventListener('click',async()=>{
+  const file=$('file').files[0],title=$('title').value.trim(),status=$('uploadStatus');
+  if(!db){status.textContent='اتصال به سرویس برقرار نیست.';return}
+  if(!title||!file){status.textContent='عنوان و فایل ویدئو را وارد کن.';return}
+  if(file.size>50*1024*1024){status.textContent='حجم فایل بیشتر از ۵۰ مگابایت است.';return}
+  const {data:{session}}=await db.auth.getSession();
+  if(!admin(session)){status.textContent='ابتدا با حساب ادمین وارد شو.';return}
+  const allowed=['video/mp4','video/webm','video/quicktime','video/x-matroska'];
+  if(file.type&&!allowed.includes(file.type)){status.textContent='این فرمت ویدئو پشتیبانی نمی‌شود. MP4، WebM، MOV یا MKV انتخاب کن.';return}
+  const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path=crypto.randomUUID()+'.'+ext,button=$('doUpload');
+  button.disabled=true;status.textContent='در حال آپلود...';
+  try{
+    const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'video/mp4'});
+    if(up.error)throw up.error;
+    const ins=await db.from('videos').insert({title,description:$('description').value.trim(),category:$('category').value,storage_path:path});
+    if(ins.error)throw ins.error;
+    status.textContent='ویدئو منتشر شد!';await load();setTimeout(()=>modal('uploadModal',false),800);
+  }catch(error){status.textContent='خطا در آپلود: '+(error.message||'عملیات انجام نشد.')}
+  finally{button.disabled=false}
+});
+
+(async()=>{
+  try{
+    await connect();
+    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    db.auth.onAuthStateChange(()=>auth().catch(error=>console.error('Auth state:',error)));
+    await auth();await load();
+  }catch(error){
+    $('videos').innerHTML='<div class="empty">خطای اتصال: '+safe(error.message)+'<br>صفحه را تازه‌سازی کن یا اتصال اینترنت را بررسی کن.</div>';
+    $('loginStatus').textContent='خطای اتصال: '+error.message;
+  }
+})();
 </script></body></html>
