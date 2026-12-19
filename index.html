@@ -484,6 +484,7 @@ function renderVideos(){
  box.querySelectorAll('[data-play-video]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();playVideo(Number(btn.dataset.playVideo));}));
  box.querySelectorAll('[data-video-index]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('button'))return;playVideo(Number(card.dataset.videoIndex));}));
 }
+window.renderVideos=renderVideos;
 function playVideo(index){
  const v=videos[index];if(!v||!v.storage_path)return;
  const url=db.storage.from(BUCKET).getPublicUrl(v.storage_path).data.publicUrl;
