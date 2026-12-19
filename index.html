@@ -329,6 +329,7 @@ const SUPABASE_KEY='sb_publishable_3zOz1M9AE9zHygywAOWcOg_Ge6yeDzl';
 const BUCKET='parolom-videos';
 
 let db=null, videos=[], teachers=[], resources=[], schoolEvents=[], isAdmin=false, selectedTeacher=null, selectedLessonFolder=null, view='landing', avatarData='', pendingSchoolRole='';
+let studyCategories=['علوم'], selectedResourceCategory='علوم';
 function modal(id,show=true){$(id).classList.toggle('show',show)}
 const approvedUsers=['علی اسلامی','محمد امین امامی','محمد باباشاهی','امیر محمد پناهیان','ماهان جانثاری','پارسا عامری','پرهام نصر','سپهر مهرعلیان','سید صدرا سید حسینی','فربد علی فروزنده فر','مهرشاد مختاری','رادین شفیعی','یاشار منتظرالقائم','صدرا همایونی','سام دادخواه','طاها کاروان','صدرا نادری','آرین صفایی','آرین حیدری','محمد کیهانی'];
 function normalizeUserName(value){return String(value||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim();}
