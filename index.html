@@ -193,6 +193,7 @@ footer{color:#7788a4}
 .online-class-card a{text-decoration:none;display:inline-flex;align-items:center}
 #onlineClassModal .dialog{width:min(560px,100%)}
 #onlineClassModal .field input[type="datetime-local"]{color-scheme:dark}
+.class-manager-action{display:none}.class-manager-action.visible{display:inline-flex}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div class="admin" id="admin" aria-hidden="true"></div></header>
@@ -218,7 +219,7 @@ footer{color:#7788a4}
 <section id="teacherDirectory" class="hidden"><div class="page-head"><button class="btn" id="backHome">← صفحه اول</button><h2>معلم‌های آموزشی</h2><button class="btn admin-only-action" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn admin-only-action" id="viewReportsBtn">گزارش بازدیدها</button></div><div id="teacherGrid" class="teacher-grid"><div class="empty">در حال بارگذاری معلم‌ها...</div></div></section>
 <section id="teacherPage" class="hidden"><div class="page-head"><button class="btn" id="backTeachers">← فهرست معلم‌ها</button><div><h2 id="teacherHeading"></h2><p class="muted" id="teacherSubtitle"></p></div><button class="btn admin-only-action" id="uploadBtn">＋ آپلود ویدئو</button></div><div class="searchrow"><input class="search" id="search" placeholder="جست‌وجو در فیلم‌های این معلم..."></div><h3>فیلم‌های آموزشی <small class="muted" id="count"></small></h3><main class="grid" id="videos"><div class="empty">در حال بارگذاری ویدئوها...</div></main></section>
 <section id="onlineClassesPage" class="hidden">
-<div class="page-head"><button class="btn" id="onlineClassesBackBtn">← صفحه اول</button><div><h2>کلاس‌های آنلاین</h2><p class="muted">جلسه‌های آموزشی از طریق Google Meet</p></div><button class="btn primary admin-only-action" id="addOnlineClassBtn">＋ برنامه‌ریزی کلاس</button></div>
+<div class="page-head"><button class="btn" id="onlineClassesBackBtn">← صفحه اول</button><div><h2>کلاس‌های آنلاین</h2><p class="muted">جلسه‌های آموزشی از طریق Google Meet</p></div><button class="btn primary class-manager-action" id="addOnlineClassBtn">＋ برنامه‌ریزی کلاس</button></div>
 <div id="onlineClassesList" class="grid"><div class="empty">در حال بارگذاری کلاس‌ها...</div></div>
 </section>
 <section id="calendarPage" class="hidden">
@@ -281,6 +282,7 @@ footer{color:#7788a4}
 <div class="field"><label>عنوان کلاس</label><input id="onlineClassTitle" maxlength="120" placeholder="مثلاً کلاس علوم - فصل شش"></div>
 <div class="field"><label>درس</label><input id="onlineClassSubject" maxlength="80" placeholder="علوم تجربی"></div>
 <div class="field"><label>نام معلم</label><input id="onlineClassTeacher" maxlength="100" placeholder="نام معلم"></div>
+<div class="field hidden" id="schoolClassPasswordField"><label>برای تأیید هویت، رمز حساب مدرسه را دوباره وارد کن</label><input id="schoolClassPassword" type="password" autocomplete="current-password"></div>
 <div class="field"><label>تاریخ و ساعت شروع</label><input id="onlineClassStartsAt" type="datetime-local"></div>
 <div class="field"><label>لینک Google Meet</label><input id="onlineClassMeetUrl" type="url" placeholder="https://meet.google.com/xxx-xxxx-xxx"></div>
 <div class="field"><label>توضیحات (اختیاری)</label><textarea id="onlineClassDescription" maxlength="500" placeholder="توضیحات کلاس..."></textarea></div>
@@ -435,15 +437,23 @@ function admin(session){return session?.user?.app_metadata?.role==='admin'}
 function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function loadLibrary(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه اتصال در دسترس نیست.'));script.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود.'));document.head.appendChild(script);});}
 async function connect(){if(window.supabase?.createClient)return window.supabase;try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2')}}
-function showView(next){document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));const schoolRole=sessionStorage.getItem('parolom-school-role');if((next==='teacherDirectory'||next==='teacherPage')&&!isAdmin&&!schoolRole&&!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(localStorage.getItem('parolom-normal-user')))){alert('برای مشاهده فیلم‌ها ابتدا از گزینه ورود وارد حساب کاربری شو.');next='landing';}if(next==='adminReports'&&!isAdmin)next='landing';view=next;document.querySelector('.top').classList.remove('hidden');$('admin').classList.toggle('show',isAdmin);['landing','teacherDirectory','teacherPage','onlineGame','adminReports','calendarPage','libraryPage','onlineClassesPage'].forEach(id=>$(id).classList.toggle('hidden',id!==next));if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')renderVideos();if(next==='adminReports')loadViewReports();if(next==='calendarPage')renderCalendar();if(next==='libraryPage')renderLibrary();if(next==='onlineClassesPage')renderOnlineClasses();}
-async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);if(isAdmin)localStorage.setItem('parolom-active-account','admin');else if(localStorage.getItem('parolom-active-account')==='admin')localStorage.removeItem('parolom-active-account');$('admin').classList.toggle('show',isAdmin);document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));renderUserBadge();}
+function showView(next){document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));const schoolRole=sessionStorage.getItem('parolom-school-role');if((next==='teacherDirectory'||next==='teacherPage')&&!isAdmin&&!schoolRole&&!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(localStorage.getItem('parolom-normal-user')))){alert('برای مشاهده فیلم‌ها ابتدا از گزینه ورود وارد حساب کاربری شو.');next='landing';}if(next==='adminReports'&&!isAdmin)next='landing';view=next;document.querySelector('.top').classList.remove('hidden');$('admin').classList.toggle('show',isAdmin);['landing','teacherDirectory','teacherPage','onlineGame','adminReports','calendarPage','libraryPage','onlineClassesPage'].forEach(id=>$(id).classList.toggle('hidden',id!==next));if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')renderVideos();if(next==='adminReports')loadViewReports();if(next==='calendarPage')renderCalendar();if(next==='libraryPage')renderLibrary();if(next==='onlineClassesPage')renderOnlineClasses();syncOnlineClassPermissions();}
+async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);if(isAdmin)localStorage.setItem('parolom-active-account','admin');else if(localStorage.getItem('parolom-active-account')==='admin')localStorage.removeItem('parolom-active-account');$('admin').classList.toggle('show',isAdmin);document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));renderUserBadge();syncOnlineClassPermissions();}
 async function loadTeachers(){const {data,error}=await db.from('teachers').select('*').order('name');if(error)throw error;teachers=data||[];renderTeachers();populateTeacherSelect();}
 async function loadVideos(){const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error)throw error;videos=data||[];renderVideos();renderTeachers();}
 async function loadResources(){const [{data,error},{data:cats,error:catError}]=await Promise.all([db.from('study_resources').select('*').order('created_at',{ascending:false}),db.from('study_categories').select('name').order('name')]);if(error)throw error;if(catError)throw catError;resources=data||[];studyCategories=(cats||[]).map(x=>x.name);if(!studyCategories.includes('علوم'))studyCategories.unshift('علوم');if(!studyCategories.includes(selectedResourceCategory))selectedResourceCategory=studyCategories[0]||'علوم';renderCategoryControls();if(view==='libraryPage')renderLibrary();}
 async function loadEvents(){const {data,error}=await db.from('school_events').select('*').order('event_date',{ascending:true});if(error)throw error;schoolEvents=data||[];if(view==='calendarPage')renderCalendar();}
 let onlineClasses=[];
 async function loadOnlineClasses(){const {data,error}=await db.from('online_classes').select('*').order('starts_at',{ascending:true});if(error)throw error;onlineClasses=data||[];if(view==='onlineClassesPage')renderOnlineClasses();}
+function canManageOnlineClasses(){return isAdmin||['مدیر مدرسه','معلم مدرسه'].includes(sessionStorage.getItem('parolom-school-role'));}
+function syncOnlineClassPermissions(){
+ const allowed=canManageOnlineClasses(),button=$('addOnlineClassBtn');
+ if(button)button.classList.toggle('visible',allowed);
+ const field=$('schoolClassPasswordField');
+ if(field)field.classList.toggle('hidden',isAdmin||!allowed);
+}
 function renderOnlineClasses(){
+ syncOnlineClassPermissions();
  const box=$('onlineClassesList');if(!box)return;
  if(!onlineClasses.length){box.innerHTML='<div class="empty">هنوز کلاسی برنامه‌ریزی نشده است.</div>';return;}
  box.innerHTML=onlineClasses.map(c=>{
@@ -458,72 +468,30 @@ function renderOnlineClasses(){
  }));
 }
 async function saveOnlineClass(){
- if(!isAdmin)return;
- const title=$('onlineClassTitle').value.trim(),subject=$('onlineClassSubject').value.trim(),teacher=$('onlineClassTeacher').value.trim(),starts=$('onlineClassStartsAt').value,meetUrl=$('onlineClassMeetUrl').value.trim(),status=$('onlineClassStatus');
+ const schoolRole=sessionStorage.getItem('parolom-school-role');
+ if(!canManageOnlineClasses())return;
+ const title=$('onlineClassTitle').value.trim(),subject=$('onlineClassSubject').value.trim(),teacher=$('onlineClassTeacher').value.trim(),starts=$('onlineClassStartsAt').value,meetUrl=$('onlineClassMeetUrl').value.trim(),description=$('onlineClassDescription').value.trim(),status=$('onlineClassStatus');
  if(!title||!teacher||!starts||!meetUrl){status.textContent='عنوان، نام معلم، زمان و لینک جلسه را وارد کن.';return;}
  let parsed;try{parsed=new URL(meetUrl);}catch{status.textContent='لینک جلسه معتبر نیست.';return;}
  if(parsed.protocol!=='https:'||parsed.hostname!=='meet.google.com'){status.textContent='لطفاً لینک رسمی Google Meet با آدرس meet.google.com وارد کن.';return;}
- const {data:{session}}=await db.auth.getSession();if(!admin(session)){status.textContent='برای ثبت کلاس باید با حساب ادمین وارد شوی.';return;}
  const btn=$('saveOnlineClassBtn');btn.disabled=true;status.textContent='در حال ثبت کلاس...';
  try{
-  const {error}=await db.from('online_classes').insert({title,subject,teacher_name:teacher,description:$('onlineClassDescription').value.trim(),starts_at:new Date(starts).toISOString(),meet_url:meetUrl,status:'scheduled',created_by:session.user.id});
-  if(error)throw error;
+  if(isAdmin){
+   const {data:{session}}=await db.auth.getSession();if(!admin(session))throw new Error('نشست ادمین معتبر نیست.');
+   const {error}=await db.from('online_classes').insert({title,subject,teacher_name:teacher,description,starts_at:new Date(starts).toISOString(),meet_url:meetUrl,status:'scheduled',created_by:session.user.id});
+   if(error)throw error;
+  }else{
+   const password=$('schoolClassPassword').value;
+   if(!password){status.textContent='برای تأیید هویت، رمز حساب مدرسه را وارد کن.';return;}
+   const {data,error}=await db.functions.invoke('parolom-online-class-create',{body:{role:schoolRole,password,title,subject,description,starts_at:new Date(starts).toISOString(),meet_url:meetUrl}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+  }
   status.textContent='کلاس ثبت شد.';await loadOnlineClasses();
-  ['onlineClassTitle','onlineClassSubject','onlineClassTeacher','onlineClassStartsAt','onlineClassMeetUrl','onlineClassDescription'].forEach(id=>$(id).value='');
+  ['onlineClassTitle','onlineClassSubject','onlineClassTeacher','onlineClassStartsAt','onlineClassMeetUrl','onlineClassDescription','schoolClassPassword'].forEach(id=>$(id).value='');
   setTimeout(()=>modal('onlineClassModal',false),500);
- }catch(e){status.textContent='خطا در ثبت کلاس: '+e.message;}finally{btn.disabled=false;}
+ }catch(e){status.textContent='خطا در ثبت کلاس: '+(e.message||'دوباره تلاش کن.');}finally{btn.disabled=false;}
 }
-function teacherVideoCount(t){return videos.filter(v=>v.teacher_name===t.name).length}
-function renderTeachers(){if(!teachers.length){$('teacherGrid').innerHTML='<div class="empty">هنوز معلمی ثبت نشده است.</div>';return;}
-$('teacherGrid').innerHTML=teachers.map(t=>'<article class="teacher-card" data-teacher="'+safe(t.id)+'"><div class="teacher-avatar">'+(t.avatar_url?'<img src="'+safe(t.avatar_url)+'" alt="">':(avatarData?'<img src="'+avatarData+'" alt="تصویر استاد مصطفایی">':'👨🏻‍🏫'))+'</div><h3>'+safe(t.name)+'</h3><p>'+safe(t.title||'دبیر')+'</p><div class="count-label">'+teacherVideoCount(t)+' فیلم آموزشی</div></article>').join('');
-document.querySelectorAll('[data-teacher]').forEach(el=>el.addEventListener('click',()=>openTeacher(el.dataset.teacher)));
-}
-function populateTeacherSelect(){const select=$('teacherSelect');select.innerHTML=teachers.map(t=>'<option value="'+safe(t.name)+'">'+safe(t.name)+'</option>').join('');if(!teachers.length)select.innerHTML='<option value="">ابتدا یک معلم اضافه کن</option>';}
-function openTeacher(id){selectedTeacher=teachers.find(t=>t.id===id);if(!selectedTeacher)return;selectedLessonFolder=null;$('teacherHeading').textContent=selectedTeacher.name;$('teacherSubtitle').textContent=selectedTeacher.title||'فیلم‌های آموزشی';$('search').value='';showView('teacherPage');}
-function renderVideos(){
-if(view!=='teacherPage'||!selectedTeacher)return;
-const teacherVideos=videos.filter(v=>v.teacher_name===selectedTeacher.name);
-if(!selectedLessonFolder){
-const lessons=[...new Set(teacherVideos.map(v=>(v.lesson||'بدون فصل').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));
-const folders=lessons.length?lessons:['هنوز فصلی ثبت نشده'];
-$('count').textContent=' · '+teacherVideos.length+' فیلم';
-$('videos').innerHTML=folders.map(lesson=>{const n=teacherVideos.filter(v=>(v.lesson||'بدون فصل').trim()===lesson).length;return '<article class="card folder-card" data-folder="'+safe(lesson)+'"><div class="thumb">📁</div><div class="info"><p>'+safe(lesson)+'</p><small class="muted">'+n+' فیلم</small></div></article>';}).join('');
-document.querySelectorAll('[data-folder]').forEach(card=>card.addEventListener('click',()=>{selectedLessonFolder=card.dataset.folder;renderVideos();}));
-return;
-}
-const q=$('search').value.toLowerCase().trim();
-const list=teacherVideos.filter(v=>(v.lesson||'بدون فصل').trim()===selectedLessonFolder&&(!q||(v.title+' '+(v.description||'')).toLowerCase().includes(q)));
-$('count').textContent=' · '+list.length+' فیلم';
-$('videos').innerHTML='<button class="btn" id="backLessonFolders" style="grid-column:1/-1">← بازگشت به فهرست فصل‌ها</button>'+(list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">پایه '+safe(v.grade||'نهم')+' · '+safe(v.subject||'عمومی')+' · '+safe(v.lesson||'')+' · '+safe(v.difficulty||'متوسط')+'</small><p class="muted">'+safe(v.description||'')+'</p></div></article>').join(''):'<div class="empty">در این فصل هنوز فیلمی ثبت نشده است.</div>');
-const backButton=$('backLessonFolders');if(backButton)backButton.addEventListener('click',()=>{selectedLessonFolder=null;renderVideos();});
-document.querySelectorAll('#videos [data-id]').forEach(card=>card.addEventListener('click',()=>play(card.dataset.id)));
-}
-async function loadViewReports(){
-if(!isAdmin)return;
-const box=$('reportsList');box.innerHTML='<div class="empty">در حال دریافت گزارش‌ها...</div>';
-try{
-const {data,error}=await db.from('video_views').select('id,user_name,video_title,viewed_at').order('viewed_at',{ascending:false}).limit(500);
-if(error)throw error;
-window.parolomViewReports=data||[];renderViewReports();
-}catch(e){box.innerHTML='<div class="empty">خطا در دریافت گزارش‌ها: '+safe(e.message)+'</div>';}
-}
-function renderViewReports(){
-const q=normalizeUserName($('reportSearch').value||'').toLowerCase();
-const rows=(window.parolomViewReports||[]).filter(x=>normalizeUserName(x.user_name+' '+x.video_title).toLowerCase().includes(q));
-$('reportsSummary').textContent='تعداد گزارش‌های نمایش‌داده‌شده: '+rows.length+' (حداکثر ۵۰۰ مورد اخیر)';
-if(!rows.length){$('reportsList').innerHTML='<div class="empty">هنوز گزارشی ثبت نشده است.</div>';return;}
-$('reportsList').innerHTML=rows.map(x=>'<article class="card"><div class="info"><p>'+safe(x.user_name)+'</p><div>'+safe(x.video_title)+'</div><small class="muted">'+safe(new Date(x.viewed_at).toLocaleString('fa-IR'))+'</small></div></article>').join('');
-}
-async function play(id){const v=videos.find(x=>x.id===id);if(!v)return;
-if(localStorage.getItem('parolom-view-notice')!=='accepted'){
-const ok=confirm('برای مدیریت بهتر سایت، نام کاربری و عنوان فیلم‌هایی که مشاهده می‌کنید، همراه با تاریخ و ساعت ثبت می‌شود. با ادامه، با ثبت این اطلاعات موافقت می‌کنید.');
-if(!ok)return;localStorage.setItem('parolom-view-notice','accepted');
-}
-const schoolRole=sessionStorage.getItem('parolom-school-role');const viewer=isAdmin?'ادمین':(schoolRole||localStorage.getItem('parolom-normal-user'));
-if(!isAdmin&&!schoolRole&&(!viewer||!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(viewer)))){alert('ابتدا با نام کاربری تأییدشده وارد شو.');return;}
-try{const {error}=await db.from('video_views').insert({user_name:viewer,video_id:v.id,video_title:v.title});if(error)throw error;}
-catch(e){alert('ثبت بازدید انجام نشد؛ لطفاً دوباره تلاش کن. '+e.message);return;}
-const {data}=db.storage.from(BUCKET).getPublicUrl(v.storage_path);$('videoPlayer').src=data.publicUrl;$('playerTitle').textContent=v.title;$('playerDesc').textContent=v.description||'';modal('playerModal');}
 $('openLoginBtn').addEventListener('click',()=>{if(blockAccountSwitch($('loginStatus')))return;$('loginRole').value='';['loginUserPanel','loginAdminPanel','loginSchoolPanel'].forEach(id=>$(id).classList.add('hidden'));$('loginStatus').textContent='';$('userLoginStatus').textContent='';$('schoolLoginStatus').textContent='';modal('loginModal');});
 $('loginRole').addEventListener('change',()=>{const role=$('loginRole').value;$('loginUserPanel').classList.toggle('hidden',role!=='user');$('loginAdminPanel').classList.toggle('hidden',role!=='admin');$('loginSchoolPanel').classList.toggle('hidden',role!=='school');});
 $('confirmUserLogin').addEventListener('click',loginNormalUser);
@@ -546,7 +514,7 @@ $('reportsBackBtn').addEventListener('click',()=>showView('landing'));
 $('openCalendarBtn').addEventListener('click',()=>showView('calendarPage'));
 $('openOnlineClassesBtn').addEventListener('click',()=>showView('onlineClassesPage'));
 $('onlineClassesBackBtn').addEventListener('click',()=>showView('landing'));
-$('addOnlineClassBtn').addEventListener('click',()=>{if(!isAdmin)return;$('onlineClassStatus').textContent='';modal('onlineClassModal');});
+$('addOnlineClassBtn').addEventListener('click',()=>{if(!canManageOnlineClasses())return;$('onlineClassStatus').textContent='';$('schoolClassPassword').value='';$('schoolClassPasswordField').classList.toggle('hidden',isAdmin);if(!isAdmin){const role=sessionStorage.getItem('parolom-school-role');$('onlineClassTeacher').value=role==='مدیر مدرسه'?'هادی حاجیان':'پژمان مصطفایی';$('onlineClassTeacher').readOnly=true;}else{$('onlineClassTeacher').readOnly=false;}$('onlineClassModal').classList.add('show');});
 $('createMeetLinkBtn').addEventListener('click',()=>window.open('https://meet.google.com/new','_blank','noopener,noreferrer'));
 $('saveOnlineClassBtn').addEventListener('click',saveOnlineClass);
 $('calendarBackBtn').addEventListener('click',()=>showView('landing'));
