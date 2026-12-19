@@ -489,11 +489,33 @@ function playVideo(index){
  const v=videos[index];if(!v||!v.storage_path)return;
  const url=db.storage.from(BUCKET).getPublicUrl(v.storage_path).data.publicUrl;
  $('videoPlayer').pause();$('videoPlayer').src=url;$('playerTitle').textContent=v.title||'ویدئوی آموزشی';$('playerDesc').textContent=v.description||'';modal('playerModal',true);
+ const role=sessionStorage.getItem('parolom-school-role');
+ const viewerName=isAdmin?'ادمین':(role==='مدیر مدرسه'?'هادی حاجیان':role==='معلم مدرسه'?'پژمان مصطفایی':localStorage.getItem('parolom-normal-user'));
+ if(viewerName&&v.id){db.from('video_views').insert({user_name:viewerName,video_id:v.id,video_title:(v.title||'ویدئوی آموزشی').slice(0,200)}).then(({error})=>{if(error)console.warn('ثبت بازدید انجام نشد:',error.message);});}
  const p=$('videoPlayer').play();if(p&&typeof p.catch==='function')p.catch(()=>{});
 }
 function populateTeacherSelect(){const select=$('teacherSelect');if(!select)return;const previous=select.value;select.innerHTML=teachers.map(t=>'<option value="'+safe(t.name)+'">'+safe(t.name)+'</option>').join('');if(previous&&teachers.some(t=>t.name===previous))select.value=previous;}
 async function loadTeachers(){const {data,error}=await db.from('teachers').select('*').order('name');if(error)throw error;teachers=data||[];renderTeachers();populateTeacherSelect();}
 async function loadVideos(){const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error)throw error;videos=data||[];window.renderVideos();renderTeachers();}
+let videoViewRows=[];
+async function loadViewReports(){
+ if(!isAdmin)return;
+ const summary=$('reportsSummary'),list=$('reportsList');
+ if(summary)summary.textContent='در حال دریافت گزارش بازدیدها...';
+ const {data,error}=await db.from('video_views').select('id,user_name,video_id,video_title,viewed_at').order('viewed_at',{ascending:false}).limit(500);
+ if(error){if(summary)summary.textContent='خطا در دریافت گزارش‌ها: '+error.message;if(list)list.innerHTML='<div class="empty">گزارش‌ها بارگذاری نشدند.</div>';return;}
+ videoViewRows=data||[];
+ renderViewReports();
+}
+function renderViewReports(){
+ const summary=$('reportsSummary'),list=$('reportsList');
+ if(!summary||!list)return;
+ const q=normalizeUserName($('reportSearch')?.value||'').toLowerCase();
+ const filtered=videoViewRows.filter(r=>normalizeUserName([r.user_name,r.video_title].join(' ')).toLowerCase().includes(q));
+ summary.textContent='تعداد بازدیدهای ثبت‌شده: '+videoViewRows.length+' · نمایش: '+filtered.length;
+ if(!filtered.length){list.innerHTML='<div class="empty">بازدیدی برای نمایش وجود ندارد.</div>';return;}
+ list.innerHTML=filtered.map(r=>'<article class="card"><div class="info"><p>'+safe(r.video_title||'ویدئوی آموزشی')+'</p><small class="muted">کاربر: '+safe(r.user_name||'نامشخص')+'</small><p class="muted">'+safe(r.viewed_at?new Date(r.viewed_at).toLocaleString('fa-IR'):'')+'</p></div></article>').join('');
+}
 async function loadResources(){const [{data,error},{data:cats,error:catError}]=await Promise.all([db.from('study_resources').select('*').order('created_at',{ascending:false}),db.from('study_categories').select('name').order('name')]);if(error)throw error;if(catError)throw catError;resources=data||[];studyCategories=(cats||[]).map(x=>x.name);if(!studyCategories.includes('علوم'))studyCategories.unshift('علوم');if(!studyCategories.includes(selectedResourceCategory))selectedResourceCategory=studyCategories[0]||'علوم';renderCategoryControls();if(view==='libraryPage')renderLibrary();}
 async function loadEvents(){const {data,error}=await db.from('school_events').select('*').order('event_date',{ascending:true});if(error)throw error;schoolEvents=data||[];if(view==='calendarPage')renderCalendar();}
 let onlineClasses=[];
