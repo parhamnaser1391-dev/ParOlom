@@ -96,7 +96,98 @@ footer{margin-top:auto;padding:20px 0 16px;color:#77748e}
 .timetable tbody td{font-weight:600}
 @media(max-width:600px){.weekly-timetable{padding:12px}.timetable th,.timetable td{padding:10px 7px;font-size:13px}}
 
-</style></head>
+</style>
+<style id="parolom-modern-refresh">
+:root{
+ --bg:#080d18;--panel:#111b2d;--panel2:#152238;--text:#f4f8ff;--muted:#9eacc2;
+ --p:#647cff;--c:#35d6c3;--pink:#b58aff;--line:#ffffff16;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+ radial-gradient(ellipse at 8% 8%,#526dff22,transparent 34%),
+ radial-gradient(ellipse at 92% 18%,#27d8c21c,transparent 32%),
+ linear-gradient(145deg,#080d18,#0b1423 55%,#0a1020);
+ background-attachment:fixed;
+}
+.wrap{max-width:1240px;padding:24px 28px}
+.top{
+ position:sticky;top:0;z-index:50;margin:0 -4px 26px;padding:15px 18px;
+ border:1px solid #ffffff12;border-radius:0 0 22px 22px;
+ background:#0b1423df;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0003;
+}
+.top .brand{font-size:26px;background:linear-gradient(100deg,#fff 15%,#9fb0ff 55%,#56e4d1);background-clip:text}
+.btn{
+ border:1px solid #ffffff1b;border-radius:13px;padding:10px 16px;
+ background:#ffffff0a;color:#e8efff;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+.btn:hover{border-color:#7d91ff88;background:#7187ff1c;box-shadow:0 7px 22px #647cff18;transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(115deg,#647cff,#7867e8 55%,#35cdbd);color:#fff;border:0;box-shadow:0 9px 24px #647cff30}
+.btn.primary:hover{box-shadow:0 12px 30px #647cff55}
+.landing{min-height:68vh;gap:24px;padding:55px 20px}
+.landing:before{
+ content:"";position:absolute;inset:145px 8% auto;height:340px;max-width:900px;margin:auto;
+ border-radius:50%;background:radial-gradient(ellipse,#526dff18,transparent 68%);filter:blur(15px);pointer-events:none;z-index:-1
+}
+.landing h1{font-size:clamp(30px,5.5vw,52px);line-height:1.65;letter-spacing:-.7px;text-shadow:0 8px 35px #526dff35}
+.online-entry{gap:13px}
+.enter-btn{min-width:155px;padding:14px 23px;border-radius:16px;font-weight:800}
+.contact-card{
+ margin:38px auto 8px;background:linear-gradient(145deg,#14223a,#101a2b);
+ border:1px solid #8da3ff25;border-radius:22px;box-shadow:0 18px 50px #0003;
+}
+.contact-title{color:#91a5ca}
+.contact-details a{color:#72e3d6}
+.page-head{flex-wrap:wrap;gap:12px;margin:20px 0 26px;padding-bottom:16px;border-bottom:1px solid #ffffff12}
+.page-head h2{font-size:clamp(20px,3vw,27px);font-weight:900}
+.searchrow{margin:18px 0 22px}
+.search,.field input,.field textarea,.field select,.game-chat input{
+ background:#0b1423;border:1px solid #ffffff1b;border-radius:14px;color:#f4f8ff;
+ transition:border-color .2s,box-shadow .2s;
+}
+.search:focus,.field input:focus,.field textarea:focus,.field select:focus,.game-chat input:focus{
+ outline:none;border-color:#7188ff;box-shadow:0 0 0 3px #7188ff20
+}
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card,.teacher-card{
+ background:linear-gradient(145deg,#142138,#101a2b);border:1px solid #ffffff14;
+ border-radius:20px;box-shadow:0 10px 30px #0002;transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.card:hover,.teacher-card:hover{border-color:#7188ff77;transform:translateY(-4px);box-shadow:0 17px 38px #0004}
+.thumb{background:linear-gradient(135deg,#263a70,#175b62);color:#dce7ff}
+.info{padding:16px}
+.info p:first-child{font-size:15px}
+.teacher-card{padding:22px}
+.teacher-avatar{border-color:#55d9cf;box-shadow:0 0 0 6px #35d6c314,0 12px 30px #0003}
+.chip{background:#ffffff08;border-color:#ffffff1a;color:#b9c7dc;padding:8px 15px}
+.chip.active{background:#647cff25;border-color:#8495ff;color:#fff}
+.empty{background:#ffffff05;border-color:#ffffff24;border-radius:18px;padding:46px 20px}
+.dialog{background:linear-gradient(145deg,#17253d,#0e192b);border:1px solid #ffffff20;border-radius:24px;box-shadow:0 25px 90px #0009}
+.modal{backdrop-filter:blur(8px);background:#030712c9}
+.weekly-timetable{background:linear-gradient(145deg,#14243b,#101b2c);border-color:#35d6c333;border-radius:22px}
+.timetable{background:#0b1423;border-radius:14px;overflow:hidden}
+.timetable thead th{background:#647cff24;color:#dce4ff}
+.timetable tbody th{background:#35d6c310;color:#71e6d9}
+.user-badge{background:#14233aee;border-color:#7188ff55;box-shadow:0 10px 30px #0005}
+.delete-btn{border-radius:11px}
+footer{color:#7788a4}
+@media(max-width:700px){
+ .wrap{padding:14px}
+ .top{position:relative;margin:0 -2px 18px;padding:12px;border-radius:0 0 17px 17px}
+ .top .brand{font-size:22px}
+ .landing{min-height:62vh;padding:38px 8px}
+ .online-entry{width:100%;display:grid;grid-template-columns:1fr;max-width:330px}
+ .enter-btn{width:100%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .info{padding:12px}
+ .page-head{align-items:flex-start}
+ .page-head h2{font-size:20px}
+}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.teacher-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div class="admin" id="admin" aria-hidden="true"></div></header>
 <section id="landing" class="landing"><h1>سایت آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="openLoginBtn">ورود</button><button class="btn enter-btn" id="openLibraryBtn">کتابخانه من</button><button class="btn enter-btn" id="openCalendarBtn">تقویم مدرسه</button></div><div class="contact-card"><div class="contact-title">طراحی و مدیریت سایت</div><div class="contact-name">پرهام نصر اصفهانی</div><div class="contact-details"><a href="tel:09138344668">۰۹۱۳۸۳۴۴۶۶۸</a><a href="mailto:parhamnaser1391@gmail.com">parhamnaser1391@gmail.com</a></div></div></section>
