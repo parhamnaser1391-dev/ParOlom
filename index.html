@@ -291,9 +291,12 @@ footer{color:#7788a4}
 <div class="modal" id="playerModal"><div class="dialog player"><button class="btn close" data-close="playerModal">بستن</button><video id="videoPlayer" controls playsinline></video><h3 id="playerTitle"></h3><p class="muted" id="playerDesc"></p></div></div>
 <script>
 const $=id=>document.getElementById(id);
-
-let gameChannel=null,gameRoom='',gamePlayerId=localStorage.getItem('parolom-game-player')||crypto.randomUUID(),gameNickname='راننده',gamePeers={},gameX=0,gameLane=0,gameSpeed=0,gameLastBroadcast=0,gameRenderLoop=null,gameBroadcastLoop=null,gamePing=null,gameJoined=false,gameKeys={};
-localStorage.setItem('parolom-game-player',gamePlayerId);
+window.addEventListener('error',e=>{const box=$('landing');if(box&&!$('parolomRuntimeError')){const note=document.createElement('p');note.id='parolomRuntimeError';note.className='status';note.textContent='خطای اجرای سایت: '+(e.message||'خطای نامشخص')+'؛ صفحه را تازه‌سازی کن.';box.appendChild(note);}});
+window.addEventListener('unhandledrejection',e=>{const box=$('landing');if(box&&!$('parolomRuntimeError')){const note=document.createElement('p');note.id='parolomRuntimeError';note.className='status';note.textContent='خطا در اجرای سایت: '+(e.reason?.message||String(e.reason)||'خطای نامشخص');box.appendChild(note);}});
+function safeLocalGet(key){try{return localStorage.getItem(key)}catch{return null}}
+function safeLocalSet(key,value){try{localStorage.setItem(key,value)}catch{}}
+let gameChannel=null,gameRoom='',gamePlayerId=safeLocalGet('parolom-game-player')||(globalThis.crypto?.randomUUID?.()||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2))),gameNickname='راننده',gamePeers={},gameX=0,gameLane=0,gameSpeed=0,gameLastBroadcast=0,gameRenderLoop=null,gameBroadcastLoop=null,gamePing=null,gameJoined=false,gameKeys={};
+safeLocalSet('parolom-game-player',gamePlayerId);
 function gameStatus(t){$('gameConnection').textContent=t}
 function randomRoom(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function enterGameView(){showView('onlineGame');$('roomCodeLabel').textContent=gameRoom;$('playerCount').textContent='۱/۳';startRoad();}
