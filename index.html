@@ -82,7 +82,19 @@ body{background-image:radial-gradient(ellipse at 10% 0%,#53268a35,transparent 45
 .wrap{min-height:100vh;display:flex;flex-direction:column}
 .landing{flex:1;min-height:0}
 footer{margin-top:auto;padding:20px 0 16px;color:#77748e}
-.user-badge{position:fixed;top:12px;left:12px;z-index:1000;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #ffffff22;border-radius:999px;background:#151528ed;box-shadow:0 5px 20px #0005;color:#fff;font-size:13px;direction:rtl}.user-badge.hidden{display:none}.user-badge button{border:0;border-radius:999px;padding:4px 9px;background:#ffffff12;color:#bdb5d7;font:inherit;cursor:pointer}.user-badge button:hover{background:#9b5cff35;color:white}@media(max-width:520px){.user-badge{top:8px;left:8px;font-size:12px;padding:6px 9px}}\n</style></head>
+.user-badge{position:fixed;top:12px;left:12px;z-index:1000;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #ffffff22;border-radius:999px;background:#151528ed;box-shadow:0 5px 20px #0005;color:#fff;font-size:13px;direction:rtl}.user-badge.hidden{display:none}.user-badge button{border:0;border-radius:999px;padding:4px 9px;background:#ffffff12;color:#bdb5d7;font:inherit;cursor:pointer}.user-badge button:hover{background:#9b5cff35;color:white}@media(max-width:520px){.user-badge{top:8px;left:8px;font-size:12px;padding:6px 9px}}\n
+.weekly-timetable{margin:18px 0 30px;padding:18px;border:1px solid #35e0d044;border-radius:18px;background:linear-gradient(135deg,#151528,#10202a)}
+.weekly-timetable h3{margin:0 0 4px}
+.timetable-scroll{overflow-x:auto;border-radius:12px}
+.timetable{width:100%;min-width:620px;border-collapse:collapse;text-align:center;background:#0d1020}
+.timetable th,.timetable td{padding:12px 9px;border:1px solid #ffffff20}
+.timetable thead th{background:#9b5cff25;color:#e8ddff}
+.timetable thead small,.timetable tbody th small{display:block;color:#a9a2c2;font-weight:400;font-size:11px}
+.timetable tbody th{color:#7fe7df;background:#ffffff08;white-space:nowrap}
+.timetable tbody td{font-weight:600}
+@media(max-width:600px){.weekly-timetable{padding:12px}.timetable th,.timetable td{padding:10px 7px;font-size:13px}}
+
+</style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div><div class="admin" id="admin"><button class="btn" id="viewDashboardBtn">داشبورد مدیریت</button><button class="btn" id="viewReportsBtn">گزارش بازدیدها</button><button class="btn" id="addEventBtn">＋ رویداد جدید</button><button class="btn" id="addResourceBtn">＋ افزودن منبع</button><button class="btn" id="addTeacherBtn">＋ اضافه کردن معلم</button><button class="btn" id="uploadBtn">＋ آپلود ویدئو</button><button class="btn" id="logout">خروج ادمین</button></div><button class="btn" id="loginBtn">ورود ادمین</button></div></header>
 <section id="landing" class="landing"><h1>سایت فیلم‌های آموزشی دبیرستان رهبران</h1><div class="online-entry"><button class="btn primary enter-btn" id="enterBtn">ورود به فیلم‌های آموزشی</button><button class="btn enter-btn" id="userLoginBtn">ورود کاربر</button><button class="btn enter-btn" id="landingAdminLoginBtn">ورود ادمین</button><button class="btn enter-btn" id="schoolLoginBtn">ورود معلم و مدیر مدرسه</button><button class="btn enter-btn" id="openCalendarBtn">تقویم مدرسه</button><button class="btn enter-btn" id="openLibraryBtn">کتابخانه منابع</button><button class="btn enter-btn" id="openSearchBtn">جست‌وجوی هوشمند</button></div><div class="contact-card"><div class="contact-title">طراحی و مدیریت سایت</div><div class="contact-name">پرهام نصر اصفهانی</div><div class="contact-details"><a href="tel:09138344668">۰۹۱۳۸۳۴۴۶۶۸</a><a href="mailto:parhamnaser1391@gmail.com">parhamnaser1391@gmail.com</a></div></div></section>
@@ -108,7 +120,23 @@ footer{margin-top:auto;padding:20px 0 16px;color:#77748e}
 <section id="teacherPage" class="hidden"><div class="page-head"><button class="btn" id="backTeachers">← فهرست معلم‌ها</button><div><h2 id="teacherHeading"></h2><p class="muted" id="teacherSubtitle"></p></div></div><div class="searchrow"><input class="search" id="search" placeholder="جست‌وجو در فیلم‌های این معلم..."></div><h3>فیلم‌های آموزشی <small class="muted" id="count"></small></h3><main class="grid" id="videos"><div class="empty">در حال بارگذاری ویدئوها...</div></main></section>
 <section id="calendarPage" class="hidden">
 <div class="page-head"><button class="btn" id="calendarBackBtn">← صفحه اول</button><h2>تقویم امتحانات و رویدادها</h2></div>
-<p class="muted">امتحان‌ها، تکالیف و برنامه‌های مدرسه به ترتیب تاریخ.</p><div id="calendarList" class="grid"><div class="empty">در حال بارگذاری...</div></div>
+<section class="weekly-timetable">
+<h3>برنامه هفتگی پایه نهم فردوسی</h3>
+<p class="muted">دبیرستان رهبران · سال تحصیلی ۱۴۰۵–۱۴۰۶</p>
+<div class="timetable-scroll"><table class="timetable">
+<thead><tr><th>روز</th><th>زنگ اول<br><small>۸:۳۰ تا ۹:۵۵</small></th><th>زنگ دوم<br><small>۱۰:۱۵ تا ۱۱:۳۵</small></th><th>زنگ سوم<br><small>۱۱:۵۰ تا ۱۳:۱۰</small></th></tr></thead>
+<tbody>
+<tr><th>شنبه</th><td>قرآن</td><td>علوم تجربی</td><td>تربیت بدنی</td></tr>
+<tr><th>یکشنبه</th><td>مطالعات اجتماعی</td><td>پیام آسمانی</td><td>املا و نگارش</td></tr>
+<tr><th>دوشنبه</th><td>زبان انگلیسی</td><td>ریاضیات</td><td>کار و فناوری</td></tr>
+<tr><th>سه‌شنبه</th><td>ریاضیات</td><td>آمادگی دفاعی</td><td>زبان عربی</td></tr>
+<tr><th>چهارشنبه</th><td>علوم تجربی</td><td>ادبیات فارسی</td><td>فرهنگ و هنر</td></tr>
+<tr><th>پنجشنبه <small>فوق‌برنامه</small></th><td>ریاضیات</td><td>علوم تجربی</td><td>تئاتر</td></tr>
+</tbody></table></div>
+</section>
+<h3>امتحان‌ها و رویدادهای مدرسه</h3>
+<p class="muted">رویدادها و امتحان‌های ثبت‌شده به ترتیب تاریخ نمایش داده می‌شوند.</p>
+<div id="calendarList" class="grid"><div class="empty">در حال بارگذاری...</div></div>
 </section>
 <section id="libraryPage" class="hidden">
 <div class="page-head"><button class="btn" id="libraryBackBtn">← صفحه اول</button><h2>کتابخانه منابع آموزشی</h2></div>
