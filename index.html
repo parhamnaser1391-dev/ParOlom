@@ -197,7 +197,7 @@ footer{color:#7788a4}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">◈ ParOlom</div><div class="admin" id="admin" aria-hidden="true"></div></header>
-<section id="landing" class="landing"><h1>سایت آموزشی دبیرستان رهبران</h1><div id="userBadge" class="user-badge hidden"><span id="userBadgeName"></span><button id="userLogoutBtn" type="button">خروج</button></div><div class="online-entry"><button class="btn primary enter-btn" id="openLoginBtn">ورود</button><button class="btn enter-btn" id="openLibraryBtn">کتابخانه من</button><button class="btn enter-btn" id="openCalendarBtn">تقویم مدرسه</button><button class="btn enter-btn" id="openOnlineClassesBtn">کلاس‌های آنلاین</button></div><div class="contact-card"><div class="contact-title">طراحی و مدیریت سایت</div><div class="contact-name">پرهام نصر اصفهانی</div><div class="contact-details"><a href="tel:09138344668">۰۹۱۳۸۳۴۴۶۶۸</a><a href="mailto:parhamnaser1391@gmail.com">parhamnaser1391@gmail.com</a></div></div></section>
+<section id="landing" class="landing"><h1>سایت آموزشی دبیرستان رهبران</h1><div id="userBadge" class="user-badge hidden"><span id="userBadgeName"></span><button id="userLogoutBtn" type="button">خروج</button></div><div class="online-entry"><button class="btn primary enter-btn" id="openLoginBtn">ورود</button><button class="btn enter-btn" id="openVideosBtn">ورود به فیلم‌های آموزشی</button><button class="btn enter-btn" id="openLibraryBtn">کتابخانه من</button><button class="btn enter-btn" id="openCalendarBtn">تقویم مدرسه</button><button class="btn enter-btn" id="openOnlineClassesBtn">کلاس‌های آنلاین</button></div><div class="contact-card"><div class="contact-title">طراحی و مدیریت سایت</div><div class="contact-name">پرهام نصر اصفهانی</div><div class="contact-details"><a href="tel:09138344668">۰۹۱۳۸۳۴۴۶۶۸</a><a href="mailto:parhamnaser1391@gmail.com">parhamnaser1391@gmail.com</a></div></div></section>
 
 <section id="onlineGame" class="hidden">
 <div class="page-head"><button class="btn" id="gameBackBtn">← صفحه اول</button><div><h2>جاده بی‌پایان | آنلاین</h2><p class="muted">با دوستات توی یک جاده رانندگی کن؛ حداکثر ۳ نفر در هر اتاق.</p></div></div>
@@ -518,6 +518,7 @@ $('addOnlineClassBtn').addEventListener('click',()=>{if(!canManageOnlineClasses(
 $('createMeetLinkBtn').addEventListener('click',()=>window.open('https://meet.google.com/new','_blank','noopener,noreferrer'));
 $('saveOnlineClassBtn').addEventListener('click',saveOnlineClass);
 $('calendarBackBtn').addEventListener('click',()=>showView('landing'));
+$('openVideosBtn').addEventListener('click',async()=>{if(!hasActiveAccount()){$('openLoginBtn').click();return;}try{await loadTeachers();await loadVideos();showView('teacherDirectory');}catch(e){alert('بارگذاری فیلم‌های آموزشی انجام نشد: '+e.message);}});
 $('openLibraryBtn').addEventListener('click',()=>showView('libraryPage'));
 $('libraryBackBtn').addEventListener('click',()=>showView('landing'));
 
