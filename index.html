@@ -491,6 +491,7 @@ function playVideo(index){
  $('videoPlayer').pause();$('videoPlayer').src=url;$('playerTitle').textContent=v.title||'ویدئوی آموزشی';$('playerDesc').textContent=v.description||'';modal('playerModal',true);
  const p=$('videoPlayer').play();if(p&&typeof p.catch==='function')p.catch(()=>{});
 }
+function populateTeacherSelect(){const select=$('teacherSelect');if(!select)return;const previous=select.value;select.innerHTML=teachers.map(t=>'<option value="'+safe(t.name)+'">'+safe(t.name)+'</option>').join('');if(previous&&teachers.some(t=>t.name===previous))select.value=previous;}
 async function loadTeachers(){const {data,error}=await db.from('teachers').select('*').order('name');if(error)throw error;teachers=data||[];renderTeachers();populateTeacherSelect();}
 async function loadVideos(){const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error)throw error;videos=data||[];window.renderVideos();renderTeachers();}
 async function loadResources(){const [{data,error},{data:cats,error:catError}]=await Promise.all([db.from('study_resources').select('*').order('created_at',{ascending:false}),db.from('study_categories').select('name').order('name')]);if(error)throw error;if(catError)throw catError;resources=data||[];studyCategories=(cats||[]).map(x=>x.name);if(!studyCategories.includes('علوم'))studyCategories.unshift('علوم');if(!studyCategories.includes(selectedResourceCategory))selectedResourceCategory=studyCategories[0]||'علوم';renderCategoryControls();if(view==='libraryPage')renderLibrary();}
