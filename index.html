@@ -394,15 +394,15 @@ $('uploadBtn').addEventListener('click',()=>{populateTeacherSelect();modal('uplo
 $('addTeacherBtn').addEventListener('click',()=>modal('teacherModal'));
 $('viewReportsBtn').addEventListener('click',()=>{if(isAdmin)showView('adminReports');});
 $('reportsBackBtn').addEventListener('click',()=>showView('landing'));
-$('viewDashboardBtn').addEventListener('click',()=>{if(isAdmin)showView('adminDashboard');});
-$('dashboardBackBtn').addEventListener('click',()=>showView('landing'));
+
+
 $('openCalendarBtn').addEventListener('click',()=>showView('calendarPage'));
 $('calendarBackBtn').addEventListener('click',()=>showView('landing'));
 $('openLibraryBtn').addEventListener('click',()=>showView('libraryPage'));
 $('libraryBackBtn').addEventListener('click',()=>showView('landing'));
-$('openSearchBtn').addEventListener('click',()=>showView('globalSearchPage'));
-$('globalSearchBackBtn').addEventListener('click',()=>showView('landing'));
-$('globalSearchInput').addEventListener('input',renderGlobalSearch);
+
+
+
 $('librarySearch').addEventListener('input',renderLibrary);
 $('addCategoryBtn').addEventListener('click',async()=>{if(!isAdmin){alert('فقط ادمین می‌تواند دسته‌بندی بسازد.');return;}const name=prompt('نام دسته‌بندی جدید را بنویس:');if(!name||!name.trim())return;const clean=name.trim().slice(0,50);const {error}=await db.from('study_categories').insert({name:clean});if(error){alert('دسته‌بندی اضافه نشد: '+error.message);return;}selectedResourceCategory=clean;await loadResources();renderLibrary();});
 $('addLibraryFileBtn').addEventListener('click',()=>{if(!isAdmin){alert('برای افزودن فایل باید ادمین وارد شود.');return;}populateResourceCategory();$('resourceStatus').textContent='';modal('resourceModal');});
