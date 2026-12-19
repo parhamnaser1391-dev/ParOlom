@@ -227,16 +227,11 @@ footer{color:#7788a4}
 <section class="weekly-timetable">
 <h3>برنامه هفتگی پایه نهم فردوسی</h3>
 <p class="muted">دبیرستان رهبران · سال تحصیلی ۱۴۰۵–۱۴۰۶</p>
+<div class="page-head" style="margin:8px 0"><div><h3>برنامه هفتگی پایه نهم فردوسی</h3><p class="muted">دبیرستان رهبران · سال تحصیلی ۱۴۰۵–۱۴۰۶</p></div><button class="btn admin-only-action" id="refreshTimetableBtn">↻ تازه‌سازی</button></div>
 <div class="timetable-scroll"><table class="timetable">
 <thead><tr><th>روز</th><th>زنگ اول<br><small>۸:۳۰ تا ۹:۵۵</small></th><th>زنگ دوم<br><small>۱۰:۱۵ تا ۱۱:۳۵</small></th><th>زنگ سوم<br><small>۱۱:۵۰ تا ۱۳:۱۰</small></th></tr></thead>
-<tbody>
-<tr><th>شنبه</th><td>قرآن</td><td>علوم تجربی</td><td>تربیت بدنی</td></tr>
-<tr><th>یکشنبه</th><td>مطالعات اجتماعی</td><td>پیام آسمانی</td><td>املا و نگارش</td></tr>
-<tr><th>دوشنبه</th><td>زبان انگلیسی</td><td>ریاضیات</td><td>کار و فناوری</td></tr>
-<tr><th>سه‌شنبه</th><td>ریاضیات</td><td>آمادگی دفاعی</td><td>زبان عربی</td></tr>
-<tr><th>چهارشنبه</th><td>علوم تجربی</td><td>ادبیات فارسی</td><td>فرهنگ و هنر</td></tr>
-<tr><th>پنجشنبه <small>فوق‌برنامه</small></th><td>ریاضیات</td><td>علوم تجربی</td><td>تئاتر</td></tr>
-</tbody></table></div>
+<tbody id="weeklyTimetableBody"><tr><th>در حال بارگذاری</th><td colspan="3">برنامه هفتگی...</td></tr></tbody></table></div>
+<p class="muted" id="timetableHint">برنامه از پایگاه داده بارگذاری می‌شود.</p>
 </section>
 <h3>امتحان‌ها و رویدادهای مدرسه</h3>
 <p class="muted">رویدادها و امتحان‌های ثبت‌شده به ترتیب تاریخ نمایش داده می‌شوند.</p>
@@ -440,7 +435,7 @@ function admin(session){return session?.user?.app_metadata?.role==='admin'}
 function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function loadLibrary(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه اتصال در دسترس نیست.'));script.onerror=()=>reject(new Error('بارگذاری کتابخانه ناموفق بود.'));document.head.appendChild(script);});}
 async function connect(){if(window.supabase?.createClient)return window.supabase;try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2')}}
-function showView(next){document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));const schoolRole=sessionStorage.getItem('parolom-school-role');if((next==='teacherDirectory'||next==='teacherPage')&&!isAdmin&&!schoolRole&&!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(localStorage.getItem('parolom-normal-user')))){alert('برای مشاهده فیلم‌ها ابتدا از گزینه ورود وارد حساب کاربری شو.');next='landing';}if(next==='adminReports'&&!isAdmin)next='landing';view=next;const top=document.querySelector('.top');if(top)top.classList.remove('hidden');const adminPanel=$('admin');if(adminPanel)adminPanel.classList.toggle('show',isAdmin);['landing','teacherDirectory','teacherPage','onlineGame','adminReports','calendarPage','libraryPage','onlineClassesPage'].forEach(id=>{const section=$(id);if(section)section.classList.toggle('hidden',id!==next);});if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')window.renderVideos();if(next==='adminReports')loadViewReports();if(next==='calendarPage')renderCalendar();if(next==='libraryPage')renderLibrary();if(next==='onlineClassesPage')renderOnlineClasses();syncOnlineClassPermissions();}
+function showView(next){document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));const schoolRole=sessionStorage.getItem('parolom-school-role');if((next==='teacherDirectory'||next==='teacherPage')&&!isAdmin&&!schoolRole&&!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(localStorage.getItem('parolom-normal-user')))){alert('برای مشاهده فیلم‌ها ابتدا از گزینه ورود وارد حساب کاربری شو.');next='landing';}if(next==='adminReports'&&!isAdmin)next='landing';view=next;const top=document.querySelector('.top');if(top)top.classList.remove('hidden');const adminPanel=$('admin');if(adminPanel)adminPanel.classList.toggle('show',isAdmin);['landing','teacherDirectory','teacherPage','onlineGame','adminReports','calendarPage','libraryPage','onlineClassesPage'].forEach(id=>{const section=$(id);if(section)section.classList.toggle('hidden',id!==next);});if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')window.renderVideos();if(next==='adminReports')loadViewReports();if(next==='calendarPage'){renderCalendar();loadWeeklyTimetable().catch(e=>console.error(e));}if(next==='libraryPage')renderLibrary();if(next==='onlineClassesPage')renderOnlineClasses();syncOnlineClassPermissions();}
 async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);if(isAdmin)localStorage.setItem('parolom-active-account','admin');else if(localStorage.getItem('parolom-active-account')==='admin')localStorage.removeItem('parolom-active-account');$('admin').classList.toggle('show',isAdmin);document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));renderUserBadge();syncOnlineClassPermissions();}
 function renderTeachers(){
  const box=$('teacherGrid');if(!box)return;
@@ -611,6 +606,39 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 $('doLogin').addEventListener('click',async()=>{const status=$('loginStatus');if(blockAccountSwitch(status))return;if(!db){status.textContent='اتصال آماده نیست؛ صفحه را تازه‌سازی کن.';return;}const email=$('email').value.trim(),password=$('password').value;if(!email||!password){status.textContent='ایمیل و رمز عبور را وارد کن.';return;}const b=$('doLogin');b.disabled=true;status.textContent='در حال ورود...';try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!admin(data.session)){await db.auth.signOut();throw new Error('این حساب نقش ادمین ندارد.')}await auth();status.textContent='ورود موفق بود.';setTimeout(()=>modal('loginModal',false),500);await loadTeachers();await loadVideos();showView('teacherDirectory');}catch(e){status.textContent='خطا: '+e.message;}finally{b.disabled=false;}});
 $('saveTeacherBtn').addEventListener('click',async()=>{const name=$('newTeacherName').value.trim(),title=$('newTeacherTitle').value.trim()||'دبیر',status=$('teacherStatus'),b=$('saveTeacherBtn');if(!name){status.textContent='نام معلم را وارد کن.';return;}b.disabled=true;status.textContent='در حال ثبت...';try{const {error}=await db.from('teachers').insert({name,title});if(error)throw error;await loadTeachers();$('newTeacherName').value='';$('newTeacherTitle').value='';status.textContent='معلم اضافه شد.';setTimeout(()=>modal('teacherModal',false),600);}catch(e){status.textContent='خطا: '+e.message;}finally{b.disabled=false;}});
 $('doUpload').addEventListener('click',async()=>{const file=$('file').files[0],title=$('title').value.trim(),teacherName=$('teacherSelect').value,status=$('uploadStatus'),b=$('doUpload');if(!title||!file||!teacherName){status.textContent='عنوان، معلم و فایل ویدئو را انتخاب کن.';return;}if(file.size>50*1024*1024){status.textContent='حجم فایل بیشتر از ۵۰ مگابایت است.';return;}const {data:{session}}=await db.auth.getSession();if(!admin(session)){status.textContent='ابتدا با حساب ادمین وارد شو.';return;}const allowed=['video/mp4','video/webm','video/quicktime','video/x-matroska'];if(file.type&&!allowed.includes(file.type)){status.textContent='فرمت پشتیبانی نمی‌شود. MP4، WebM، MOV یا MKV انتخاب کن.';return;}const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');const path=crypto.randomUUID()+'.'+ext;b.disabled=true;status.textContent='در حال آپلود...';try{const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'video/mp4'});if(up.error)throw up.error;const lesson=$('lessonSelect').value;const ins=await db.from('videos').insert({title,description:$('description').value.trim(),category:'آموزشی',teacher_name:teacherName,lesson,grade:$('videoGrade').value,subject:$('videoSubject').value.trim()||'عمومی',difficulty:$('videoDifficulty').value,storage_path:path});if(ins.error){await db.storage.from(BUCKET).remove([path]);throw ins.error;}status.textContent='ویدئو در صفحه معلم ذخیره شد.';await loadVideos();setTimeout(()=>modal('uploadModal',false),700);}catch(e){status.textContent='خطا در آپلود: '+e.message;}finally{b.disabled=false;}});
+let weeklyTimetable=[];
+async function loadWeeklyTimetable(){
+ const body=$('weeklyTimetableBody');if(!body)return;
+ body.innerHTML='<tr><th>...</th><td colspan="3">در حال دریافت برنامه...</td></tr>';
+ const {data,error}=await db.from('weekly_timetable').select('*').eq('grade','نهم').order('day_name').order('period');
+ if(error){body.innerHTML='<tr><th>خطا</th><td colspan="3">'+safe(error.message)+'</td></tr>';return;}
+ weeklyTimetable=data||[];renderWeeklyTimetable();
+}
+function renderWeeklyTimetable(){
+ const body=$('weeklyTimetableBody');if(!body)return;
+ const days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه'];
+ body.innerHTML=days.map(day=>{
+  const cells=[1,2,3].map(period=>{
+   const item=weeklyTimetable.find(x=>x.day_name===day&&Number(x.period)===period);
+   const subject=item?.subject||'—';
+   return '<td>'+safe(subject)+(isAdmin&&item?'<br><button class="btn" style="padding:4px 8px;margin-top:6px;font-size:11px" data-edit-timetable="'+safe(item.id)+'">ویرایش</button>':'')+'</td>';
+  }).join('');
+  return '<tr><th>'+day+(day==='پنجشنبه'?'<small>فوق‌برنامه</small>':'')+'</th>'+cells+'</tr>';
+ }).join('');
+ document.querySelectorAll('[data-edit-timetable]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!isAdmin)return;
+  const item=weeklyTimetable.find(x=>String(x.id)===button.dataset.editTimetable);if(!item)return;
+  const next=prompt('نام درس برای '+item.day_name+'، زنگ '+item.period+' را وارد کن:',item.subject||'');
+  if(next===null)return;
+  const subject=next.trim();if(!subject){alert('نام درس نمی‌تواند خالی باشد.');return;}
+  const {data:{session}}=await db.auth.getSession();
+  if(!admin(session)){alert('برای ویرایش باید با حساب ادمین وارد شوی.');return;}
+  const {error}=await db.from('weekly_timetable').update({subject,updated_at:new Date().toISOString()}).eq('id',item.id);
+  if(error){alert('ذخیره برنامه انجام نشد: '+error.message);return;}
+  await loadWeeklyTimetable();
+ }));
+ const hint=$('timetableHint');if(hint)hint.textContent=isAdmin?'برای تغییر هر درس، دکمه «ویرایش» زیر همان خانه را بزن.':'برنامه هفتگی مدرسه';
+}
 async function renderCalendar(){
 const box=$('calendarList');if(!box)return;
 if(!schoolEvents.length){box.innerHTML='<div class="empty">هنوز رویدادی در تقویم ثبت نشده است.</div>';return;}
@@ -647,6 +675,7 @@ if(ins.error){await db.storage.from('study-resources').remove([path]);throw ins.
 status.textContent='منبع با موفقیت اضافه شد.';await loadResources();$('resourceFile').value='';setTimeout(()=>modal('resourceModal',false),600);
 }catch(e){status.textContent='خطا در آپلود: '+e.message;}finally{btn.disabled=false;}
 }
+$('refreshTimetableBtn')?.addEventListener('click',()=>loadWeeklyTimetable());
 $('videoPlayer').addEventListener('error',()=>{});
-(async()=>{try{await connect();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);fetch('./teacher-avatar.b64').then(r=>{if(!r.ok)throw new Error('avatar');return r.text()}).then(b=>{avatarData='data:image/jpeg;base64,'+b.trim();renderTeachers()}).catch(()=>{});renderUserBadge();showView('landing');db.auth.onAuthStateChange(()=>auth().catch(console.error));await auth();await loadTeachers();await loadVideos();await loadResources();await loadEvents();await loadOnlineClasses();}catch(e){$('teacherGrid').innerHTML='<div class="empty">خطای اتصال یا بارگذاری: '+safe(e.message)+'</div>';}})();
+(async()=>{try{await connect();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);fetch('./teacher-avatar.b64').then(r=>{if(!r.ok)throw new Error('avatar');return r.text()}).then(b=>{avatarData='data:image/jpeg;base64,'+b.trim();renderTeachers()}).catch(()=>{});renderUserBadge();showView('landing');db.auth.onAuthStateChange(()=>auth().catch(console.error));await auth();await loadTeachers();await loadVideos();await loadResources();await loadEvents();await loadWeeklyTimetable();await loadOnlineClasses();}catch(e){$('teacherGrid').innerHTML='<div class="empty">خطای اتصال یا بارگذاری: '+safe(e.message)+'</div>';}})();
 </script></body></html>
