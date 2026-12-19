@@ -329,7 +329,7 @@ const q=$('search').value.toLowerCase().trim();
 const list=teacherVideos.filter(v=>(!isMustafai||!selectedLessonFolder||(v.lesson||'درس هفت')===selectedLessonFolder)&&(!q||(v.title+' '+(v.description||'')).toLowerCase().includes(q)));
 $('count').textContent=' · '+list.length+' فیلم';
 const back=isMustafai?'<button class="btn" id="backLessonFolders" style="grid-column:1/-1">← بازگشت به پوشه‌های درس</button>':'';
-$('videos').innerHTML=back+(list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">'+safe(v.description||'')+'</small></div></article>').join(''):'<div class="empty">در این پوشه هنوز فیلمی ثبت نشده است.</div>');
+$('videos').innerHTML=back+(list.length?list.map(v=>'<article class="card" data-id="'+safe(v.id)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title)+'</p><small class="muted">پایه '+safe(v.grade||'نهم')+' · '+safe(v.subject||'عمومی')+' · '+safe(v.lesson||'')+' · '+safe(v.difficulty||'متوسط')+'</small><p class="muted">'+safe(v.description||'')+'</p></div></article>').join(''):'<div class="empty">در این پوشه هنوز فیلمی ثبت نشده است.</div>');
 const backButton=$('backLessonFolders');if(backButton)backButton.addEventListener('click',()=>{selectedLessonFolder=null;renderVideos();});
 document.querySelectorAll('#videos [data-id]').forEach(card=>card.addEventListener('click',()=>play(card.dataset.id)));
 }
