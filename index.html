@@ -433,18 +433,6 @@ box.innerHTML=list.map(r=>'<article class="card"><div class="thumb">📚</div><d
 }
 async function deleteStudyResource(id){if(!isAdmin)return;const r=resources.find(x=>String(x.id)===String(id));if(!r)return;if(!confirm('فایل «'+(r.title||'بدون عنوان')+'» و اطلاعات آن برای همیشه حذف شود؟'))return;try{const {data:{session}}=await db.auth.getSession();if(!admin(session)){alert('برای حذف باید با حساب ادمین وارد شوی.');return;}const {error}=await db.from('study_resources').delete().eq('id',r.id);if(error)throw error;const removed=await db.storage.from('study-resources').remove([r.storage_path]);await loadResources();if(removed.error)alert('رکورد از کتابخانه حذف شد، اما پاک‌کردن فایل از فضای ذخیره‌سازی با خطا روبه‌رو شد: '+removed.error.message);}catch(e){alert('حذف انجام نشد: '+e.message);}}
 function openResource(id){const r=resources.find(x=>String(x.id)===String(id));if(!r)return;const url=db.storage.from('study-resources').getPublicUrl(r.storage_path).data.publicUrl;$("pdfViewerTitle").textContent=r.title||"نمایش PDF";$("pdfViewerFrame").src=url+"#toolbar=1&navpanes=0";modal("pdfViewerModal",true);}
-function renderGlobalSearch(){
-const q=normalizeUserName($('globalSearchInput')?.value||'').toLowerCase(),box=$('globalSearchResults');if(!box)return;
-if(!q){box.innerHTML='<div class="empty">برای جست‌وجو نام فیلم، درس، فصل، جزوه یا نمونه‌سؤال را بنویس.</div>';return;}
-const matches=[];
-videos.filter(v=>normalizeUserName([v.title,v.description,v.teacher_name,v.grade,v.subject,v.lesson,v.difficulty].join(' ')).toLowerCase().includes(q)).forEach(v=>matches.push({kind:'video',id:v.id,title:v.title,meta:'فیلم · '+(v.grade||'نهم')+' · '+(v.subject||'عمومی')+' · '+(v.lesson||''),description:v.description||''}));
-resources.filter(r=>normalizeUserName([r.title,r.description,r.subject,r.grade,r.lesson,r.resource_type].join(' ')).toLowerCase().includes(q)).forEach(r=>matches.push({kind:'resource',id:r.id,title:r.title,meta:r.resource_type+' · '+r.grade+' · '+r.subject+' · '+r.lesson,description:r.description||''}));
-schoolEvents.filter(e=>normalizeUserName([e.title,e.description,e.subject,e.grade,e.event_type].join(' ')).toLowerCase().includes(q)).forEach(e=>matches.push({kind:'event',id:e.id,title:e.title,meta:e.event_type+' · '+e.event_date+' · '+e.grade,description:e.description||''}));
-if(!matches.length){box.innerHTML='<div class="empty">نتیجه‌ای پیدا نشد.</div>';return;}
-box.innerHTML=matches.map(m=>'<article class="card"><div class="info"><p>'+safe(m.title)+'</p><small class="muted">'+safe(m.meta)+'</small><p>'+safe(m.description)+'</p>'+(m.kind==='resource'?'<button class="btn primary" data-open-resource="'+safe(m.id)+'">مشاهده داخل سایت</button>':m.kind==='video'?'<button class="btn primary" data-search-video="'+safe(m.id)+'">پخش فیلم</button>':'<span class="muted">در تقویم مدرسه</span>')+'</div></article>').join('');
-document.querySelectorAll('[data-search-video]').forEach(b=>b.addEventListener('click',()=>play(b.dataset.searchVideo)));
-document.querySelectorAll('[data-open-resource]').forEach(b=>b.addEventListener('click',()=>openResource(b.dataset.openResource)));
-}
 async function saveSchoolEvent(){
 if(!isAdmin)return;const title=$('eventTitle').value.trim(),date=$('eventDate').value,status=$('eventStatus');
 if(!title||!date){status.textContent='عنوان و تاریخ را وارد کن.';return;}
