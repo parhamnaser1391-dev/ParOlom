@@ -442,6 +442,54 @@ function loadLibrary(src){return new Promise((resolve,reject)=>{const script=doc
 async function connect(){if(window.supabase?.createClient)return window.supabase;try{return await loadLibrary('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')}catch(e){return await loadLibrary('https://unpkg.com/@supabase/supabase-js@2')}}
 function showView(next){document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));const schoolRole=sessionStorage.getItem('parolom-school-role');if((next==='teacherDirectory'||next==='teacherPage')&&!isAdmin&&!schoolRole&&!approvedUsers.some(n=>normalizeUserName(n)===normalizeUserName(localStorage.getItem('parolom-normal-user')))){alert('برای مشاهده فیلم‌ها ابتدا از گزینه ورود وارد حساب کاربری شو.');next='landing';}if(next==='adminReports'&&!isAdmin)next='landing';view=next;document.querySelector('.top').classList.remove('hidden');$('admin').classList.toggle('show',isAdmin);['landing','teacherDirectory','teacherPage','onlineGame','adminReports','calendarPage','libraryPage','onlineClassesPage'].forEach(id=>$(id).classList.toggle('hidden',id!==next));if(next==='teacherDirectory')renderTeachers();if(next==='teacherPage')renderVideos();if(next==='adminReports')loadViewReports();if(next==='calendarPage')renderCalendar();if(next==='libraryPage')renderLibrary();if(next==='onlineClassesPage')renderOnlineClasses();syncOnlineClassPermissions();}
 async function auth(){if(!db)return;const {data,error}=await db.auth.getSession();if(error)throw error;isAdmin=admin(data.session);if(isAdmin)localStorage.setItem('parolom-active-account','admin');else if(localStorage.getItem('parolom-active-account')==='admin')localStorage.removeItem('parolom-active-account');$('admin').classList.toggle('show',isAdmin);document.querySelectorAll('.admin-only-action').forEach(el=>el.classList.toggle('visible',isAdmin));renderUserBadge();syncOnlineClassPermissions();}
+function renderTeachers(){
+ const box=$('teacherGrid');if(!box)return;
+ if(!teachers.length){box.innerHTML='<div class="empty">هنوز معلمی ثبت نشده است.</div>';return;}
+ box.innerHTML=teachers.map((t,i)=>{
+  const count=videos.filter(v=>normalizeUserName(v.teacher_name)===normalizeUserName(t.name)).length;
+  const avatar=avatarData?'<img src="'+avatarData+'" alt="">':'👨‍🏫';
+  return '<article class="teacher-card" role="button" tabindex="0" data-teacher-index="'+i+'"><div class="teacher-avatar">'+avatar+'</div><h3>'+safe(t.name)+'</h3><p>'+safe(t.title||'دبیر')+'</p><div class="count-label">'+count+' ویدئو</div></article>';
+ }).join('');
+ box.querySelectorAll('[data-teacher-index]').forEach(card=>{
+  const open=()=>{const t=teachers[Number(card.dataset.teacherIndex)];if(!t)return;selectedTeacher=t.name;selectedLessonFolder=null;$('teacherHeading').textContent=t.name;$('teacherSubtitle').textContent=t.title||'فیلم‌های آموزشی';$('search').value='';showView('teacherPage');};
+  card.addEventListener('click',open);
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+ });
+}
+function renderVideos(){
+ const box=$('videos');if(!box)return;
+ const teacherVideos=videos.filter(v=>normalizeUserName(v.teacher_name)===normalizeUserName(selectedTeacher));
+ const query=normalizeUserName($('search')?.value||'').toLowerCase();
+ const filtered=teacherVideos.filter(v=>normalizeUserName([v.title,v.description,v.lesson,v.subject].join(' ')).toLowerCase().includes(query));
+ $('count').textContent='('+filtered.length+' ویدئو)';
+ if(selectedLessonFolder===null){
+  const lessons=[...new Set(filtered.map(v=>(v.lesson||'').trim()||'بدون فصل'))];
+  if(!lessons.length){box.innerHTML='<div class="empty">برای این معلم هنوز ویدئویی ثبت نشده است.</div>';return;}
+  box.innerHTML=lessons.map(lesson=>{
+   const count=filtered.filter(v=>((v.lesson||'').trim()||'بدون فصل')===lesson).length;
+   return '<article class="card" role="button" tabindex="0" data-lesson-folder="'+safe(lesson)+'"><div class="thumb">📁</div><div class="info"><p>'+safe(lesson)+'</p><small class="muted">'+count+' ویدئو</small><p class="muted">برای دیدن فیلم‌ها وارد این فصل شو.</p></div></article>';
+  }).join('');
+  box.querySelectorAll('[data-lesson-folder]').forEach(card=>{
+   const open=()=>{selectedLessonFolder=card.dataset.lessonFolder;renderVideos();};
+   card.addEventListener('click',open);
+   card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  });
+  return;
+ }
+ const inLesson=filtered.filter(v=>((v.lesson||'').trim()||'بدون فصل')===selectedLessonFolder);
+ box.innerHTML='<div style="grid-column:1/-1"><button class="btn back-home" id="backLessonFolders">← بازگشت به فهرست فصل‌ها</button></div>'+(
+  inLesson.length?inLesson.map(v=>'<article class="card" role="button" tabindex="0" data-video-index="'+videos.indexOf(v)+'"><div class="thumb">▶</div><div class="info"><p>'+safe(v.title||'ویدئوی آموزشی')+'</p><small class="muted">'+safe(v.subject||'عمومی')+' · '+safe(v.difficulty||'')+'</small><p class="muted">'+safe(v.description||'')+'</p><button class="btn primary" type="button" data-play-video="'+videos.indexOf(v)+'">پخش ویدئو</button></div></article>').join(''):'<div class="empty">در این فصل ویدئویی پیدا نشد.</div>'
+ );
+ const back=$('backLessonFolders');if(back)back.addEventListener('click',()=>{selectedLessonFolder=null;renderVideos();});
+ box.querySelectorAll('[data-play-video]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();playVideo(Number(btn.dataset.playVideo));}));
+ box.querySelectorAll('[data-video-index]').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('button'))return;playVideo(Number(card.dataset.videoIndex));}));
+}
+function playVideo(index){
+ const v=videos[index];if(!v||!v.storage_path)return;
+ const url=db.storage.from(BUCKET).getPublicUrl(v.storage_path).data.publicUrl;
+ $('videoPlayer').pause();$('videoPlayer').src=url;$('playerTitle').textContent=v.title||'ویدئوی آموزشی';$('playerDesc').textContent=v.description||'';modal('playerModal',true);
+ const p=$('videoPlayer').play();if(p&&typeof p.catch==='function')p.catch(()=>{});
+}
 async function loadTeachers(){const {data,error}=await db.from('teachers').select('*').order('name');if(error)throw error;teachers=data||[];renderTeachers();populateTeacherSelect();}
 async function loadVideos(){const {data,error}=await db.from('videos').select('*').order('created_at',{ascending:false});if(error)throw error;videos=data||[];renderVideos();renderTeachers();}
 async function loadResources(){const [{data,error},{data:cats,error:catError}]=await Promise.all([db.from('study_resources').select('*').order('created_at',{ascending:false}),db.from('study_categories').select('name').order('name')]);if(error)throw error;if(catError)throw catError;resources=data||[];studyCategories=(cats||[]).map(x=>x.name);if(!studyCategories.includes('علوم'))studyCategories.unshift('علوم');if(!studyCategories.includes(selectedResourceCategory))selectedResourceCategory=studyCategories[0]||'علوم';renderCategoryControls();if(view==='libraryPage')renderLibrary();}
