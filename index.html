@@ -554,7 +554,7 @@ $('schoolPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('schoolL
 $('toggleSchoolPassword').addEventListener('click',()=>{const input=$('schoolPassword'),show=input.type==='password';input.type=show?'text':'password';$('toggleSchoolPassword').textContent=show?'پنهان کردن رمز':'نمایش رمز';});
 $('backHome').addEventListener('click',()=>showView('landing'));
 $('backTeachers').addEventListener('click',()=>showView('teacherDirectory'));
-$('search').addEventListener('input',renderVideos);
+$('search').addEventListener('input',window.renderVideos);
 
 
 $('uploadBtn').addEventListener('click',()=>{populateTeacherSelect();modal('uploadModal')});
